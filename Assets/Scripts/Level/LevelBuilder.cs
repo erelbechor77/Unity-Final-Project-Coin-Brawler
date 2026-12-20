@@ -1,0 +1,172 @@
+using UnityEngine;
+
+// Builds the level at the start of the Game scene from the chosen DifficultySettings:
+// for every stage a section of coins (and obstacles on Hard), then an arena with an enemy.
+// The ground is stretched to the length of the level.
+// Runs before the other scripts' Start, so the HUD already sees the starting health and stage count.
+[DefaultExecutionOrder(-50)]
+public class LevelBuilder : MonoBehaviour
+{
+    [Header("Scene references")]
+    [SerializeField] private Player player;
+    [SerializeField] private ChasingWall chasingWall;
+    [SerializeField] private FightController fightController;
+    [SerializeField] private SpriteRenderer groundRenderer;     // Tiled draw mode
+    [SerializeField] private BoxCollider2D groundCollider;
+    [SerializeField] private Transform levelRoot;              // parent of everything created here
+
+    [Header("Prefabs")]
+    [SerializeField] private Coin coinPrefab;
+    [SerializeField] private FightArena arenaPrefab;
+    [SerializeField] private GameObject cratePrefab;           // low obstacle - jump over it
+    [SerializeField] private GameObject spikeBarPrefab;        // high obstacle - duck under it
+
+    [Header("Layout (units)")]
+    [SerializeField] private float groundThickness = 3f;
+    [SerializeField] private float sectionPadding = 4f;        // empty space before the first coin
+    [SerializeField] private float groundCoinHeight = 0.9f;    // Easy
+    [SerializeField] private float lowAirCoinHeight = 3.1f;    // Medium - reachable only by jumping
+    [SerializeField] private float highAirCoinHeight = 3.6f;
+    [SerializeField] private float coinAboveCrateHeight = 3.8f; // Hard - needs a well-timed jump
+    [SerializeField] private float coinUnderBarHeight = 0.55f;  // Hard - duck to grab it
+    [SerializeField] private float extraGroundAtEnds = 30f;
+
+    private DifficultySettings difficulty;
+    private float levelStartX;
+
+    private void Start()
+    {
+        difficulty = GameManager.Instance != null ? GameManager.Instance.Difficulty : null;
+        if (!HasValidReferences())
+            return;
+
+        levelStartX = player.transform.position.x;
+        player.Health.SetHealth(difficulty.StartingHealth);
+
+        float levelEndX = BuildStages();
+        StretchGround(levelStartX - extraGroundAtEnds, levelEndX + extraGroundAtEnds);
+        chasingWall.Configure(difficulty.WallSpeed, difficulty.WallStartDistance, difficulty.WallMaxDistance);
+    }
+
+    // Null checks on everything the builder needs.
+    private bool HasValidReferences()
+    {
+        bool sceneOk = player != null && chasingWall != null && fightController != null &&
+                       groundRenderer != null && groundCollider != null && levelRoot != null;
+        bool prefabsOk = coinPrefab != null && arenaPrefab != null && cratePrefab != null && spikeBarPrefab != null;
+
+        if (!sceneOk || !prefabsOk)
+        {
+            Debug.LogError("LevelBuilder: a scene reference or a prefab is not assigned in the Inspector.", this);
+            return false;
+        }
+
+        if (difficulty == null || difficulty.StageCount == 0)
+        {
+            Debug.LogError("LevelBuilder: no difficulty settings, or the difficulty has no stages.", this);
+            return false;
+        }
+
+        return true;
+    }
+
+    // Places every stage one after the other and returns where the level ends.
+    private float BuildStages()
+    {
+        float x = levelStartX;
+        fightController.SetTotalStages(difficulty.StageCount);
+
+        for (int i = 0; i < difficulty.StageCount; i++)
+        {
+            StageSettings stage = difficulty.GetStage(i);
+            x = BuildCoinSection(x, stage.coinsBefore);
+            x = BuildArena(x, i, stage.enemyHealthMultiplier);
+        }
+
+        return x;
+    }
+
+    // Coins (and obstacles) from x onward. Returns the x after the section.
+    private float BuildCoinSection(float x, int coinCount)
+    {
+        if (coinCount <= 0)
+            return x + sectionPadding;   // no coins between these two enemies (Easy 6 -> 7)
+
+        float firstCoinX = x + sectionPadding;
+        for (int c = 0; c < coinCount; c++)
+        {
+            float coinX = firstCoinX + c * difficulty.CoinSpacing;
+            PlaceCoinGroup(coinX, c);
+        }
+
+        return firstCoinX + coinCount * difficulty.CoinSpacing;
+    }
+
+    // One coin, placed according to the difficulty's layout.
+    private void PlaceCoinGroup(float x, int indexInSection)
+    {
+        switch (difficulty.CoinLayout)
+        {
+            case CoinLayout.Ground:
+                SpawnCoin(x, groundCoinHeight);
+                break;
+
+            case CoinLayout.Air:
+                SpawnCoin(x, indexInSection % 2 == 0 ? lowAirCoinHeight : highAirCoinHeight);
+                break;
+
+            case CoinLayout.AroundObstacles:
+                PlaceObstacleWithCoin(x, indexInSection);
+                break;
+        }
+    }
+
+    // Hard: crates and spike bars take turns, every third coin floats free.
+    private void PlaceObstacleWithCoin(float x, int indexInSection)
+    {
+        switch (indexInSection % 3)
+        {
+            case 0:
+                Spawn(cratePrefab, x);
+                SpawnCoin(x, coinAboveCrateHeight);
+                break;
+            case 1:
+                Spawn(spikeBarPrefab, x);
+                SpawnCoin(x, coinUnderBarHeight);
+                break;
+            default:
+                SpawnCoin(x, lowAirCoinHeight);
+                break;
+        }
+    }
+
+    private void SpawnCoin(float x, float height)
+    {
+        Coin coin = Instantiate(coinPrefab, new Vector3(x, height, 0f), Quaternion.identity, levelRoot);
+        coin.Initialize(difficulty.GetRandomCoinValue());
+    }
+
+    private void Spawn(GameObject prefab, float x)
+    {
+        Instantiate(prefab, new Vector3(x, 0f, 0f), Quaternion.identity, levelRoot);
+    }
+
+    // Places an arena that starts at x. Returns the x after it.
+    private float BuildArena(float x, int stageIndex, float multiplier)
+    {
+        FightArena arena = Instantiate(arenaPrefab, new Vector3(x, 0f, 0f), Quaternion.identity, levelRoot);
+        arena.name = $"Arena_{stageIndex + 1}";
+        arena.Setup(stageIndex, multiplier, fightController);
+        return x + arena.Width;
+    }
+
+    // The ground's top is at y = 0; the sprite is tiled along the whole level.
+    private void StretchGround(float fromX, float toX)
+    {
+        float width = toX - fromX;
+        groundRenderer.transform.position = new Vector3((fromX + toX) / 2f, -groundThickness / 2f, 0f);
+        groundRenderer.size = new Vector2(width, groundThickness);
+        groundCollider.size = new Vector2(width, groundThickness);
+        groundCollider.offset = Vector2.zero;
+    }
+}

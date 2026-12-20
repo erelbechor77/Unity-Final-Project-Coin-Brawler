@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72eb5a9999b5c0848ad1e23b72abbea4, type: 3}
+  m_Name: Easy
+  m_EditorClassIdentifier: Assembly-CSharp::DifficultySettings
+  displayName: Easy
+  saveKey: Easy
+  startingHealth: 100
+  stages:
+  - enemyHealthMultiplier: 0.8
+    coinsBefore: 7
+  - enemyHealthMultiplier: 0.9
+    coinsBefore: 7
+  - enemyHealthMultiplier: 0.95
+    coinsBefore: 7
+  - enemyHealthMultiplier: 1
+    coinsBefore: 7
+  - enemyHealthMultiplier: 1.1
+    coinsBefore: 7
+  - enemyHealthMultiplier: 1.2
+    coinsBefore: 7
+  - enemyHealthMultiplier: 1.2
+    coinsBefore: 0
+  coinLayout: 0
+  minCoinValue: 5
+  maxCoinValue: 20
+  coinSpacing: 3
+  enemyHitsToKillPlayer: 4
+  playerHitsForEqualEnemy: 3
+  enemyAttackCooldown: 2.2
+  enemyWarningTime: 0.8
+  enemyMoveSpeed: 2.2
+  wallSpeed: 3.2
+  wallStartDistance: 10
+  wallMaxDistance: 10
+  hasTimeLimit: 0
+  timeLimitMinutes: 0

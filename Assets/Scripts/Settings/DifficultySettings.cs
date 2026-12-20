@@ -1,0 +1,130 @@
+using UnityEngine;
+
+// Where the coins are placed in each coin section.
+public enum CoinLayout
+{
+    Ground,            // Easy - just walk through them
+    Air,               // Medium - jump (W) at the right time
+    AroundObstacles    // Hard - above crates / under spike bars: grab the coin or play it safe
+}
+
+// One stage = the coins before an enemy + the enemy itself.
+[System.Serializable]
+public class StageSettings
+{
+    [Tooltip("Enemy health = this multiplier x the player's health when the fight starts")]
+    public float enemyHealthMultiplier = 1f;
+
+    [Tooltip("How many coins are placed before this enemy")]
+    public int coinsBefore = 7;
+}
+
+// All the rules of one difficulty in one asset (Easy, Medium, Hard 5/6/7 minutes).
+// The game code reads only from here, so a new difficulty is a new asset - not new code.
+[CreateAssetMenu(fileName = "Difficulty", menuName = "Final Project/Difficulty Settings")]
+public class DifficultySettings : ScriptableObject
+{
+    [Header("General")]
+    [SerializeField] private string displayName = "Easy";
+    [SerializeField] private string saveKey = "Easy";          // key for the best score
+    [SerializeField] private int startingHealth = 50;
+
+    [Header("Stages (one per enemy)")]
+    [SerializeField] private StageSettings[] stages;
+
+    [Header("Coins")]
+    [SerializeField] private CoinLayout coinLayout = CoinLayout.Ground;
+    [SerializeField] private int minCoinValue = 5;
+    [SerializeField] private int maxCoinValue = 20;
+    [SerializeField] private float coinSpacing = 3f;           // distance between coins (units)
+
+    [Header("Fights")]
+    [Tooltip("How many enemy punches knock the player out (health at the start of the fight)")]
+    [SerializeField] private int enemyHitsToKillPlayer = 4;
+    [Tooltip("How many player punches knock out an enemy that has the player's own health (x1)")]
+    [SerializeField] private int playerHitsForEqualEnemy = 3;
+    [SerializeField] private float enemyAttackCooldown = 2f;   // seconds between enemy attacks
+    [SerializeField] private float enemyWarningTime = 0.7f;    // the "!" shows this long before a punch
+    [SerializeField] private float enemyMoveSpeed = 2.5f;
+
+    [Header("Chasing wall")]
+    [SerializeField] private float wallSpeed = 2.5f;
+    [SerializeField] private float wallStartDistance = 14f;    // behind the player at the start / after a fight
+    [SerializeField] private float wallMaxDistance = 22f;      // never falls further behind than this
+
+    [Header("Time limit (Hard)")]
+    [SerializeField] private bool hasTimeLimit;
+    [SerializeField] private int timeLimitMinutes = 5;
+
+    public string DisplayName => displayName;
+    public string SaveKey => saveKey;
+    public int StartingHealth => Mathf.Max(1, startingHealth);
+    public int StageCount => stages != null ? stages.Length : 0;
+    public CoinLayout CoinLayout => coinLayout;
+    public float CoinSpacing => Mathf.Max(1f, coinSpacing);
+    public int EnemyHitsToKillPlayer => Mathf.Max(1, enemyHitsToKillPlayer);
+    public int PlayerHitsForEqualEnemy => Mathf.Max(1, playerHitsForEqualEnemy);
+    public float EnemyAttackCooldown => Mathf.Max(0.2f, enemyAttackCooldown);
+    public float EnemyWarningTime => Mathf.Max(0f, enemyWarningTime);
+    public float EnemyMoveSpeed => Mathf.Max(0f, enemyMoveSpeed);
+    public float WallSpeed => Mathf.Max(0f, wallSpeed);
+    public float WallStartDistance => wallStartDistance;
+    public float WallMaxDistance => Mathf.Max(wallStartDistance, wallMaxDistance);
+    public bool HasTimeLimit => hasTimeLimit;
+    public int TimeLimitMinutes => Mathf.Max(1, timeLimitMinutes);
+
+    // Returns the stage or null when the index is out of range.
+    public StageSettings GetStage(int index)
+    {
+        if (stages == null || index < 0 || index >= stages.Length)
+            return null;
+
+        return stages[index];
+    }
+
+    // How many enemy punches knock the player out in a fight that starts with this health.
+    // The base (Easy 4, Medium 3, Hard 2) grows by 1 for every extra "starting health" the player
+    // collected, up to double the base - so collecting coins really helps, but the level stays hard.
+    //   Medium (base 3, starting health 150): 210 -> 3 hits, 450 -> 5 hits, 900 -> 6 hits (max)
+    public int GetEnemyHitsToKillPlayer(int playerHealth)
+    {
+        int baseHits = EnemyHitsToKillPlayer;
+        int extraHits = Mathf.Max(0, (playerHealth - StartingHealth) / StartingHealth);
+        return Mathf.Min(baseHits + extraHits, baseHits * 2);
+    }
+
+    // A random coin value between the min and max (both included).
+    public int GetRandomCoinValue()
+    {
+        int min = Mathf.Min(minCoinValue, maxCoinValue);
+        int max = Mathf.Max(minCoinValue, maxCoinValue);
+        return Random.Range(min, max + 1);
+    }
+
+#if UNITY_EDITOR
+    // Used only by the editor builder to fill in the assets.
+    public void EditorSetup(string newName, string newSaveKey, int health, StageSettings[] newStages,
+        CoinLayout layout, int minCoin, int maxCoin, float spacing, int enemyHits, float cooldown,
+        float warning, float enemySpeed, float newWallSpeed, float newWallStart, float newWallMax, bool timeLimit, int minutes)
+    {
+        displayName = newName;
+        saveKey = newSaveKey;
+        startingHealth = health;
+        stages = newStages;
+        coinLayout = layout;
+        minCoinValue = minCoin;
+        maxCoinValue = maxCoin;
+        coinSpacing = spacing;
+        enemyHitsToKillPlayer = enemyHits;
+        playerHitsForEqualEnemy = 3;
+        enemyAttackCooldown = cooldown;
+        enemyWarningTime = warning;
+        enemyMoveSpeed = enemySpeed;
+        wallSpeed = newWallSpeed;
+        wallStartDistance = newWallStart;
+        wallMaxDistance = newWallMax;
+        hasTimeLimit = timeLimit;
+        timeLimitMinutes = minutes;
+    }
+#endif
+}

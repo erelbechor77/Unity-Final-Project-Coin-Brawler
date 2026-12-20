@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72eb5a9999b5c0848ad1e23b72abbea4, type: 3}
+  m_Name: Medium
+  m_EditorClassIdentifier: Assembly-CSharp::DifficultySettings
+  displayName: Medium
+  saveKey: Medium
+  startingHealth: 150
+  stages:
+  - enemyHealthMultiplier: 1.1
+    coinsBefore: 10
+  - enemyHealthMultiplier: 1.2
+    coinsBefore: 10
+  - enemyHealthMultiplier: 1.3
+    coinsBefore: 10
+  - enemyHealthMultiplier: 1.4
+    coinsBefore: 10
+  - enemyHealthMultiplier: 1.5
+    coinsBefore: 10
+  - enemyHealthMultiplier: 1.6
+    coinsBefore: 10
+  - enemyHealthMultiplier: 1.7
+    coinsBefore: 10
+  - enemyHealthMultiplier: 1.8
+    coinsBefore: 10
+  - enemyHealthMultiplier: 1.9
+    coinsBefore: 10
+  - enemyHealthMultiplier: 2
+    coinsBefore: 10
+  coinLayout: 1
+  minCoinValue: 20
+  maxCoinValue: 30
+  coinSpacing: 3
+  enemyHitsToKillPlayer: 3
+  playerHitsForEqualEnemy: 3
+  enemyAttackCooldown: 1.9
+  enemyWarningTime: 0.65
+  enemyMoveSpeed: 2.6
+  wallSpeed: 3.6
+  wallStartDistance: 10
+  wallMaxDistance: 10
+  hasTimeLimit: 0
+  timeLimitMinutes: 0
