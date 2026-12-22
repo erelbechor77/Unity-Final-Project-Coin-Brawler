@@ -161,7 +161,7 @@ public static class FinalProjectBuilder
     // =====================================================================
     private static void ImportArt()
     {
-        string[] bottomPivot = { "Crate", "SpikeBar", "GatePillar", "GateBars", "Mountains", "Hills", "SpikeWall" };
+        string[] bottomPivot = { "Crate", "SpikeBar", "SpikeStick", "GatePillar", "GateBars", "Mountains", "Hills", "SpikeWall" };
 
         foreach (string path in Directory.GetFiles(ArtFolder, "*.png"))
         {
@@ -174,7 +174,7 @@ public static class FinalProjectBuilder
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.spritePixelsPerUnit = PixelsPerUnit;
-            importer.filterMode = fileName == "Particle" ? FilterMode.Bilinear : FilterMode.Point;
+            importer.filterMode = fileName == "Particle" || fileName == "RedEdges" ? FilterMode.Bilinear : FilterMode.Point;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.mipmapEnabled = false;
 
@@ -264,6 +264,7 @@ public static class FinalProjectBuilder
         CreateCoinAnimation();
         CreatePlayerAnimations();
         AddEnemyWalkState();
+        AddFootstepEvents();
         AddPunchSoundEvents();
     }
 
@@ -276,8 +277,13 @@ public static class FinalProjectBuilder
         if (AssetDatabase.LoadAssetAtPath<AnimationClip>(walkPath) == null)
             AssetDatabase.CopyAsset($"{folder}/Enemy_Idle.anim", walkPath);
 
+        string castPath = $"{folder}/Enemy_Cast.anim";
+        if (AssetDatabase.LoadAssetAtPath<AnimationClip>(castPath) == null)
+            AssetDatabase.CopyAsset($"{folder}/Enemy_Idle.anim", castPath);
+
         AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>($"{folder}/Enemy.controller");
         GetOrAddState(controller, AnimationNames.WalkState, AssetDatabase.LoadAssetAtPath<AnimationClip>(walkPath), false);
+        GetOrAddState(controller, AnimationNames.CastState, AssetDatabase.LoadAssetAtPath<AnimationClip>(castPath), false);
         controller.layers[0].stateMachine.defaultState = FindState(controller.layers[0].stateMachine, AnimationNames.IdleState);
     }
 
@@ -356,6 +362,14 @@ public static class FinalProjectBuilder
             AnimationUtility.SetAnimationEvents(playerPunch, new[] { SoundEvent(0.15f, "SFX_PunchSwing") });
         if (enemyPunch != null)
             AnimationUtility.SetAnimationEvents(enemyPunch, new[] { SoundEvent(0.1f, "SFX_PunchSwing") });
+    }
+
+    // Footstep sounds: two Animation Events in the player's walk cycle.
+    private static void AddFootstepEvents()
+    {
+        AnimationClip walk = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{AnimFolder}/Player/Player_Walk.anim");
+        if (walk != null)
+            AnimationUtility.SetAnimationEvents(walk, new[] { SoundEvent(0.1f, "SFX_Step"), SoundEvent(0.5f, "SFX_Step") });
     }
 
     private static AnimationEvent SoundEvent(float time, string clipName)
@@ -456,6 +470,8 @@ public static class FinalProjectBuilder
         CreateCoinPrefab();
         CreateCratePrefab();
         CreateSpikeBarPrefab();
+        CreateSpikeStickPrefab();
+        CreateHintPrefab();
         CreateArenaPrefab();
         CreateFloatingTextPrefab();
         CreateBurstPrefab("CoinBurst", particleMaterial, new Color(1f, 0.9f, 0.3f), new Color(1f, 0.6f, 0.1f), 18, 1f);
@@ -597,9 +613,14 @@ public static class FinalProjectBuilder
         AnimationClip bossDie = CopySpriteClip($"{BringerFolder}/Death-NoEffect.anim", $"{folder}/Boss_Die.anim", false);
         AnimationClip bossAttack = CopySpriteClip($"{BringerFolder}/Attack-NoEffect.anim", $"{folder}/Boss_Attack.anim", false);
         AddHitWindow(bossAttack, 0.4f, 0.8f);           // the scythe sweep is in frames 4-7
+        AnimationClip bossCast = CopySpriteClip($"{BringerFolder}/Cast-NoEffect.anim", $"{folder}/Boss_Cast.anim", false);
+        AnimationClip bossSpell = CopySpriteClip($"{BringerFolder}/Spell.anim", $"{folder}/Boss_Spell.anim", false);
 
         AnimatorOverrideController heroController = CreateOverride($"{folder}/Hero.overrideController", heroIdle, heroWalk, heroAttack, heroHurt, heroDie);
         AnimatorOverrideController bossController = CreateOverride($"{folder}/Boss.overrideController", bossIdle, bossWalk, bossAttack, bossHurt, bossDie);
+        bossController[LoadEnemyClip("Enemy_Cast")] = bossCast;
+        EditorUtility.SetDirty(bossController);
+        SpellStrike spellPrefab = CreateSpellPrefab(folder, bossSpell);
 
         // Martial Hero faces right; the figure is 52 px tall in a 200 px frame
         CreateCharacterVariant("Enemy_Hero", heroController, HeroSprites("Idle")[0], 5f, new Vector2(0.3f, 1.1f), false,
@@ -610,6 +631,47 @@ public static class FinalProjectBuilder
         CreateCharacterVariant("Enemy_Boss", bossController, FirstSprite(bossIdle), 6.5f, new Vector2(2.28f, 2.9f), true,
             new Vector2(-0.06f, -0.1f), new Vector2(0.34f, 0.5f), new Vector2(1.6f, 1.7f), new Vector2(2.4f, 3.4f),
             new Vector2(2f, 3.4f), 4.3f);   // scythe reaches ~3 units
+        AddBossSpecialAttack(spellPrefab);
+    }
+
+    // The Boss's spell: a blinking red mark, then a dark hand strikes from above (Bringer "Spell" frames).
+    private static SpellStrike CreateSpellPrefab(string folder, AnimationClip spellClip)
+    {
+        AnimatorController controller = GetOrCreateController($"{folder}/Spell.controller");
+        GetOrAddState(controller, "Spell", spellClip, true);
+
+        GameObject root = new GameObject("SpellStrike");
+        GameObject marker = CreateSprite("Marker", root.transform, LoadSprite("SpellMarker"), 14);
+        marker.transform.localPosition = new Vector3(0f, 0.15f, 0f);
+
+        GameObject visual = CreateSprite("Visual", root.transform, FirstSprite(spellClip), 15);
+        visual.transform.localScale = new Vector3(5f, 5f, 1f);
+        visual.transform.localPosition = new Vector3(0f, 2.22f, 0f);   // the hand's lowest frame touches the ground
+        visual.AddComponent<Animator>().runtimeAnimatorController = controller;
+
+        BoxCollider2D trigger = root.AddComponent<BoxCollider2D>();
+        trigger.isTrigger = true;
+        trigger.size = new Vector2(1.2f, 2.6f);
+        trigger.offset = new Vector2(0f, 1.3f);
+
+        SpellStrike spell = root.AddComponent<SpellStrike>();
+        SetRef(spell, "marker", marker.GetComponent<SpriteRenderer>());
+        SetRef(spell, "strikeTrigger", trigger);
+        SavePrefab(root, $"{PrefabFolder}/Effects/SpellStrike.prefab");
+        return AssetDatabase.LoadAssetAtPath<SpellStrike>($"{PrefabFolder}/Effects/SpellStrike.prefab");
+    }
+
+    private static void AddBossSpecialAttack(SpellStrike spellPrefab)
+    {
+        string path = $"{PrefabFolder}/Enemy_Boss.prefab";
+        GameObject root = PrefabUtility.LoadPrefabContents(path);
+        BossSpecialAttack special = AddIfMissing<BossSpecialAttack>(root);
+        SetRef(special, "enemy", root.GetComponent<Enemy>());
+        SetRef(special, "attack", root.GetComponent<EnemyAttack>());
+        SetRef(special, "animator", root.transform.Find("Visual").GetComponent<Animator>());
+        SetRef(special, "spellPrefab", spellPrefab);
+        PrefabUtility.SaveAsPrefabAsset(root, path);
+        PrefabUtility.UnloadPrefabContents(root);
     }
 
     private static List<Sprite> HeroSprites(string sheet)
@@ -776,6 +838,34 @@ public static class FinalProjectBuilder
         SavePrefab(root, $"{PrefabFolder}/Level/SpikeBar.prefab");
     }
 
+    // A deadly spiked stick (trigger): jump over it - touching it is game over.
+    private static void CreateSpikeStickPrefab()
+    {
+        GameObject stick = new GameObject("SpikeStick");
+        SpriteRenderer renderer = stick.AddComponent<SpriteRenderer>();
+        renderer.sprite = LoadSprite("SpikeStick");
+        renderer.sortingOrder = SortObstacle;
+
+        BoxCollider2D trigger = stick.AddComponent<BoxCollider2D>();
+        trigger.isTrigger = true;
+        trigger.size = new Vector2(0.4f, 1.45f);   // a bit smaller than the picture, to be fair
+        trigger.offset = new Vector2(0f, 0.72f);
+
+        stick.AddComponent<DeadlyObstacle>();
+        SavePrefab(stick, $"{PrefabFolder}/Level/SpikeStick.prefab");
+    }
+
+    private static void CreateHintPrefab()
+    {
+        GameObject hint = new GameObject("HintTrigger");
+        BoxCollider2D trigger = hint.AddComponent<BoxCollider2D>();
+        trigger.isTrigger = true;
+        trigger.size = new Vector2(1f, 12f);
+        trigger.offset = new Vector2(0f, 5f);
+        hint.AddComponent<HintTrigger>();
+        SavePrefab(hint, $"{PrefabFolder}/Level/HintTrigger.prefab");
+    }
+
     private static void CreateArenaPrefab()
     {
         const float width = 18f;
@@ -924,6 +1014,7 @@ public static class FinalProjectBuilder
         SaveDifficulty("Medium", "Medium", "Medium", 150,
             Stages(new[] { 1.1f, 1.2f, 1.3f, 1.4f, 1.5f, 1.6f, 1.7f, 1.8f, 1.9f, 2f }, Repeat(10, 10)),
             CoinLayout.Air, 20, 30, 3f, 3, 1.9f, 0.65f, 2.6f, 3.6f, false, 0);
+        LoadDifficulty("Medium").EditorSetDeadlySticks(5, 3);   // sticks from the 5th enemy on
 
         // Hard: obstacles, 10 coins (25-40), 12 / 14 / 15 enemies for 5 / 6 / 7 minutes
         float[] hardBase = { 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.2f, 1.4f, 1.6f, 1.8f, 2f };
@@ -937,6 +1028,7 @@ public static class FinalProjectBuilder
         SaveDifficulty($"Hard_{minutes}min", $"Hard ({minutes} min)", $"Hard{minutes}", 200,
             Stages(multipliers, Repeat(10, multipliers.Length)),
             CoinLayout.AroundObstacles, 25, 40, 2.8f, 2, 1.7f, 0.55f, 3f, 4f, true, minutes);
+        LoadDifficulty($"Hard_{minutes}min").EditorSetDeadlySticks(5, 3);   // sticks from the 5th enemy on
     }
 
     private static void SaveDifficulty(string fileName, string displayName, string saveKey, int health,
@@ -1091,7 +1183,7 @@ public static class FinalProjectBuilder
         }
 
         SerializedProperty tracks = so.FindProperty("musicTracks");
-        MusicTrack[] allTracks = { MusicTrack.Menu, MusicTrack.Run, MusicTrack.Fight };
+        MusicTrack[] allTracks = { MusicTrack.Menu, MusicTrack.Run, MusicTrack.Fight, MusicTrack.Boss };
         tracks.arraySize = allTracks.Length;
         for (int i = 0; i < allTracks.Length; i++)
         {
@@ -1205,6 +1297,7 @@ public static class FinalProjectBuilder
         SetRef(menu, "musicSlider", musicSlider);
         SetRef(menu, "sfxSlider", sfxSlider);
         SetRefArray(menu, "backButtons", new Object[] { hardBack, howBack, settingsBack });
+        CreateSceneFader(root);
 
         SaveScene(SceneNames.MainMenu);
     }
@@ -1228,7 +1321,8 @@ public static class FinalProjectBuilder
         "<b><color=#FFD633>WATCH THE \"!\"</color></b>  It means the enemy is about to punch and can't be stopped - jump away or step back!\n" +
         "<b><color=#FFD633>THE WALL</color></b>  A spiked wall chases you while you collect coins. If it catches you - game over.\n" +
         "<b>Easy</b> coins on the ground.  <b>Medium</b> coins in the air - jump!  " +
-        "<b>Hard</b> crates and spike bars, coins above and below them, and a 5 / 6 / 7 minute time limit.\n\n" +
+        "<b>Hard</b> crates and spike bars, coins above and below them, and a 5 / 6 / 7 minute time limit.\n" +
+        "<b><color=#FF5544>SPIKED STICKS</color></b>  On Medium and Hard, from the 5th enemy: jump right over them to grab the coin - touch one and you are out!\n\n" +
         "<b><color=#FFD633>CONTROLS</color></b>   A / D  move     W  jump     S  duck     Left Mouse  punch     Esc  pause";
 
     // =====================================================================
@@ -1266,7 +1360,10 @@ public static class FinalProjectBuilder
         ScoreTracker scoreTracker = managers.AddComponent<ScoreTracker>();
         SetRef(scoreTracker, "playerHealth", playerHealth);
         GameTimer gameTimer = managers.AddComponent<GameTimer>();
-        managers.AddComponent<GameMusic>();
+        GameMusic gameMusic = managers.AddComponent<GameMusic>();
+        managers.AddComponent<HitStop>();
+        CoinCombo coinCombo = managers.AddComponent<CoinCombo>();
+        SetRef(coinCombo, "playerHealth", playerHealth);
 
         EnemySpawner spawner = managers.AddComponent<EnemySpawner>();
         SerializedObject spawnerObject = new SerializedObject(spawner);
@@ -1287,6 +1384,7 @@ public static class FinalProjectBuilder
         SetRef(fightController, "enemySpawner", spawner);
         SetRef(fightController, "cameraController", cameraController);
         SetRef(fightController, "chasingWall", wall);
+        SetRef(gameMusic, "fightController", fightController);
 
         LevelBuilder levelBuilder = managers.AddComponent<LevelBuilder>();
         SetRef(levelBuilder, "player", player);
@@ -1299,6 +1397,8 @@ public static class FinalProjectBuilder
         SetRef(levelBuilder, "arenaPrefab", AssetDatabase.LoadAssetAtPath<FightArena>($"{PrefabFolder}/Level/Arena.prefab"));
         SetRef(levelBuilder, "cratePrefab", AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabFolder}/Level/Crate.prefab"));
         SetRef(levelBuilder, "spikeBarPrefab", AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabFolder}/Level/SpikeBar.prefab"));
+        SetRef(levelBuilder, "hintPrefab", AssetDatabase.LoadAssetAtPath<HintTrigger>($"{PrefabFolder}/Level/HintTrigger.prefab"));
+        SetRef(levelBuilder, "spikeStickPrefab", AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabFolder}/Level/SpikeStick.prefab"));
 
         GameObject effects = new GameObject("EffectsManager");
         effects.transform.SetParent(managers.transform);
@@ -1309,6 +1409,7 @@ public static class FinalProjectBuilder
         SetRef(effectsManager, "hitParticles", hitParticles);
         SetRef(effectsManager, "floatingTextPrefab", AssetDatabase.LoadAssetAtPath<FloatingText>($"{PrefabFolder}/Effects/FloatingText.prefab"));
         SetRef(effectsManager, "cameraController", cameraController);
+        SetRef(effectsManager, "coinCombo", coinCombo);
 
         CreateAudioManager();   // a root object - DontDestroyOnLoad works only on root objects
         CreateEventSystem();
@@ -1426,6 +1527,29 @@ public static class FinalProjectBuilder
         SetRef(hudController, "pauseButton", pauseButton);
         SetRef(hudController, "menuButton", menuButton);
 
+        // ----- Low health warning (red screen edges + heartbeat) -----
+        GameObject danger = CreateFullScreen(root, "LowHealthWarning", Color.white);
+        Image dangerImage = danger.GetComponent<Image>();
+        dangerImage.sprite = LoadSprite("RedEdges");
+        dangerImage.raycastTarget = false;
+        CanvasGroup dangerGroup = danger.AddComponent<CanvasGroup>();
+        dangerGroup.blocksRaycasts = false;
+        LowHealthWarning lowHealth = danger.AddComponent<LowHealthWarning>();
+        SetRef(lowHealth, "playerHealth", playerHealth);
+        SetRef(lowHealth, "fightController", fightController);
+        SetRef(lowHealth, "redEdges", dangerGroup);
+
+        // ----- Tutorial hints -----
+        GameObject hintBox = CreatePanel(root, "HintDisplay", new Vector2(1300f, 80f), new Vector2(0f, 150f));
+        Anchor(hintBox.GetComponent<RectTransform>(), new Vector2(0.5f, 0f));
+        CanvasGroup hintGroup = hintBox.AddComponent<CanvasGroup>();
+        hintGroup.blocksRaycasts = false;
+        TMP_Text hintText = CreateText(hintBox.transform, "HintText", "", 40, Vector2.zero, new Vector2(1280f, 80f), true);
+        hintText.color = Gold;
+        HintDisplay hintDisplay = hintBox.AddComponent<HintDisplay>();
+        SetRef(hintDisplay, "group", hintGroup);
+        SetRef(hintDisplay, "hintText", hintText);
+
         // ----- Wall warning -----
         GameObject warning = CreateEmpty(root, "WallWarning");
         RectTransform warningRect = warning.GetComponent<RectTransform>();
@@ -1479,6 +1603,18 @@ public static class FinalProjectBuilder
         SetRef(resultScreen, "mainMenuButton", resultMenu);
         SetRef(resultScreen, "scoreTracker", scoreTracker);
         SetRef(resultScreen, "fightController", fightController);
+
+        CreateSceneFader(root);
+    }
+
+    // A black full-screen image above everything: fades in / out between scenes.
+    private static void CreateSceneFader(Transform canvasRoot)
+    {
+        GameObject black = CreateFullScreen(canvasRoot, "SceneFader", Color.black);
+        black.GetComponent<Image>().raycastTarget = false;
+        CanvasGroup group = black.AddComponent<CanvasGroup>();
+        SceneFader fader = black.AddComponent<SceneFader>();
+        SetRef(fader, "blackScreen", group);
     }
 
     // =====================================================================

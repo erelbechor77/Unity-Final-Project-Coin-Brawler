@@ -4,6 +4,8 @@ using UnityEngine;
 // run music while collecting coins, faster music in a fight, a jingle at the end.
 public class GameMusic : MonoBehaviour
 {
+    [SerializeField] private FightController fightController;   // to know when the Boss fight starts
+
     private void Start()
     {
         if (AudioManager.Instance != null)
@@ -31,7 +33,8 @@ public class GameMusic : MonoBehaviour
                 audio.PlayMusic(MusicTrack.Run);
                 break;
             case GameState.Fighting:
-                audio.PlayMusic(MusicTrack.Fight);
+                bool isBoss = fightController != null && fightController.IsBossFight;
+                audio.PlayMusic(isBoss ? MusicTrack.Boss : MusicTrack.Fight);
                 break;
             case GameState.Won:
                 audio.StopMusic();

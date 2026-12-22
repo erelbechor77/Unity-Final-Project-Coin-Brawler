@@ -1,6 +1,5 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // Main menu: choose a difficulty (Hard asks for 5 / 6 / 7 minutes), How to Play, Settings (volume), Quit.
@@ -126,7 +125,7 @@ public class MainMenu : MonoBehaviour
     private void StartGame(DifficultySettings difficulty)
     {
         GameSession.SelectedDifficulty = difficulty;
-        SceneManager.LoadScene(SceneNames.Game);
+        SceneFader.LoadScene(SceneNames.Game);
     }
 
     private void QuitGame()

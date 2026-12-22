@@ -16,7 +16,11 @@ public enum SoundEffect
     FightStart,
     GateOpen,
     Victory,
-    GameOver
+    GameOver,
+    Step,
+    Heartbeat,
+    Spell,
+    Combo
 }
 
 // Every music track.
@@ -25,7 +29,8 @@ public enum MusicTrack
     None,
     Menu,
     Run,
-    Fight
+    Fight,
+    Boss
 }
 
 [System.Serializable]
