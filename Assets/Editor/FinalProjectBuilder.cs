@@ -502,7 +502,7 @@ public static class FinalProjectBuilder
         SetRef(player, "damageFlash", root.GetComponent<DamageFlash>());
         SetInt(player, "groundLayer", 1 << GroundLayerIndex);
         SetFloat(player, "speed", 5f);
-        SetFloat(player, "jumpVelocity", 11f);
+        SetFloat(player, "jumpVelocity", 12f);
         SetFloat(player, "duckSpeedFactor", 0.8f);
 
         SetInt(root.GetComponent<Health>(), "maxHealth", 100);

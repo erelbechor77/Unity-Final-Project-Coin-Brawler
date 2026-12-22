@@ -9,7 +9,7 @@ public class Player : MonoBehaviour
     [Header("Movement")]
     [SerializeField] private float speed = 5f;               // walking speed (units per second)
     [SerializeField] private float duckSpeedFactor = 0.8f;   // a bit slower while ducking
-    [SerializeField] private float jumpVelocity = 11f;       // upward speed at the start of a jump
+    [SerializeField] private float jumpVelocity = 12f;       // upward speed at the start of a jump
     [SerializeField] private float coyoteTime = 0.1f;        // can still jump this long after leaving the ground
     [SerializeField] private float jumpBufferTime = 0.15f;   // W pressed a moment before landing still jumps
 

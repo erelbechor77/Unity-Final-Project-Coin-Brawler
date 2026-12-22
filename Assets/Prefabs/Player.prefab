@@ -359,7 +359,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Player
   speed: 5
   duckSpeedFactor: 0.8
-  jumpVelocity: 11
+  jumpVelocity: 12
   coyoteTime: 0.1
   jumpBufferTime: 0.15
   groundLayer:
