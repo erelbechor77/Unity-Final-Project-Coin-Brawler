@@ -39,6 +39,8 @@ MonoBehaviour:
   enemyAttackCooldown: 2.2
   enemyWarningTime: 0.8
   enemyMoveSpeed: 2.2
+  deadlySticksFromEnemy: 0
+  deadlyStickEveryCoins: 3
   wallSpeed: 3.2
   wallStartDistance: 10
   wallMaxDistance: 10

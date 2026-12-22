@@ -104,6 +104,7 @@ public class ResultScreen : MonoBehaviour
         {
             case LoseReason.Defeated: return "You were knocked out.";
             case LoseReason.CaughtByWall: return "The spiked wall caught you.";
+            case LoseReason.HitObstacle: return "You hit a spiked stick.";
             case LoseReason.TimeUp: return "Time is up!";
             default: return "";
         }

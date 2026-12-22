@@ -20,6 +20,8 @@ public class LevelBuilder : MonoBehaviour
     [SerializeField] private FightArena arenaPrefab;
     [SerializeField] private GameObject cratePrefab;           // low obstacle - jump over it
     [SerializeField] private GameObject spikeBarPrefab;        // high obstacle - duck under it
+    [SerializeField] private GameObject spikeStickPrefab;      // deadly - jump over it, touching = game over
+    [SerializeField] private HintTrigger hintPrefab;            // tutorial hint before the first obstacle of each kind
 
     [Header("Layout (units)")]
     [SerializeField] private float groundThickness = 3f;
@@ -29,9 +31,12 @@ public class LevelBuilder : MonoBehaviour
     [SerializeField] private float highAirCoinHeight = 3.6f;
     [SerializeField] private float coinAboveCrateHeight = 3.8f; // Hard - needs a well-timed jump
     [SerializeField] private float coinUnderBarHeight = 0.55f;  // Hard - duck to grab it
+    [SerializeField] private float coinAboveStickHeight = 3.5f; // grabbed only by jumping right over the stick
     [SerializeField] private float extraGroundAtEnds = 30f;
 
     private DifficultySettings difficulty;
+    private readonly System.Collections.Generic.HashSet<string> shownHints = new System.Collections.Generic.HashSet<string>();
+    private const float HintDistance = 5f;   // the hint appears this far before the obstacle
     private float levelStartX;
 
     private void Start()
@@ -53,7 +58,8 @@ public class LevelBuilder : MonoBehaviour
     {
         bool sceneOk = player != null && chasingWall != null && fightController != null &&
                        groundRenderer != null && groundCollider != null && levelRoot != null;
-        bool prefabsOk = coinPrefab != null && arenaPrefab != null && cratePrefab != null && spikeBarPrefab != null;
+        bool prefabsOk = coinPrefab != null && arenaPrefab != null && cratePrefab != null && spikeBarPrefab != null &&
+                         spikeStickPrefab != null && hintPrefab != null;
 
         if (!sceneOk || !prefabsOk)
         {
@@ -79,7 +85,7 @@ public class LevelBuilder : MonoBehaviour
         for (int i = 0; i < difficulty.StageCount; i++)
         {
             StageSettings stage = difficulty.GetStage(i);
-            x = BuildCoinSection(x, stage.coinsBefore);
+            x = BuildCoinSection(x, stage.coinsBefore, difficulty.HasDeadlySticks(i));
             x = BuildArena(x, i, stage.enemyHealthMultiplier);
         }
 
@@ -87,7 +93,7 @@ public class LevelBuilder : MonoBehaviour
     }
 
     // Coins (and obstacles) from x onward. Returns the x after the section.
-    private float BuildCoinSection(float x, int coinCount)
+    private float BuildCoinSection(float x, int coinCount, bool withSticks)
     {
         if (coinCount <= 0)
             return x + sectionPadding;   // no coins between these two enemies (Easy 6 -> 7)
@@ -96,10 +102,29 @@ public class LevelBuilder : MonoBehaviour
         for (int c = 0; c < coinCount; c++)
         {
             float coinX = firstCoinX + c * difficulty.CoinSpacing;
-            PlaceCoinGroup(coinX, c);
+            if (withSticks && IsStickSpot(c))
+                PlaceStickWithCoin(coinX);
+            else
+                PlaceCoinGroup(coinX, c);
         }
 
         return firstCoinX + coinCount * difficulty.CoinSpacing;
+    }
+
+    // Every N-th coin (Medium: the air coins between, Hard: instead of the free coin) sits above a stick.
+    private bool IsStickSpot(int indexInSection)
+    {
+        if (difficulty.CoinLayout == CoinLayout.AroundObstacles)
+            return indexInSection % 3 == 2;
+
+        return indexInSection % difficulty.DeadlyStickEveryCoins == difficulty.DeadlyStickEveryCoins - 1;
+    }
+
+    private void PlaceStickWithCoin(float x)
+    {
+        PlaceHintOnce(x, "SPIKED STICK!  Jump right over it - touching it = Game Over");
+        Spawn(spikeStickPrefab, x);
+        SpawnCoin(x, coinAboveStickHeight);
     }
 
     // One coin, placed according to the difficulty's layout.
@@ -112,6 +137,7 @@ public class LevelBuilder : MonoBehaviour
                 break;
 
             case CoinLayout.Air:
+                PlaceHintOnce(x, "W - Jump to grab the coins in the air!");
                 SpawnCoin(x, indexInSection % 2 == 0 ? lowAirCoinHeight : highAirCoinHeight);
                 break;
 
@@ -127,10 +153,12 @@ public class LevelBuilder : MonoBehaviour
         switch (indexInSection % 3)
         {
             case 0:
+                PlaceHintOnce(x, "W - Jump over the crate");
                 Spawn(cratePrefab, x);
                 SpawnCoin(x, coinAboveCrateHeight);
                 break;
             case 1:
+                PlaceHintOnce(x, "Hold S - Duck under the spike bar!");
                 Spawn(spikeBarPrefab, x);
                 SpawnCoin(x, coinUnderBarHeight);
                 break;
@@ -138,6 +166,16 @@ public class LevelBuilder : MonoBehaviour
                 SpawnCoin(x, lowAirCoinHeight);
                 break;
         }
+    }
+
+    // Places a tutorial hint before the first obstacle of each kind (once per level).
+    private void PlaceHintOnce(float obstacleX, string message)
+    {
+        if (!shownHints.Add(message))
+            return;
+
+        HintTrigger hint = Instantiate(hintPrefab, new Vector3(obstacleX - HintDistance, 0f, 0f), Quaternion.identity, levelRoot);
+        hint.Setup(message);
     }
 
     private void SpawnCoin(float x, float height)
@@ -154,6 +192,7 @@ public class LevelBuilder : MonoBehaviour
     // Places an arena that starts at x. Returns the x after it.
     private float BuildArena(float x, int stageIndex, float multiplier)
     {
+        PlaceHintOnce(x + 3f, "ARENA!  Left Mouse - Punch.  Watch the \"!\" and jump away");
         FightArena arena = Instantiate(arenaPrefab, new Vector3(x, 0f, 0f), Quaternion.identity, levelRoot);
         arena.name = $"Arena_{stageIndex + 1}";
         arena.Setup(stageIndex, multiplier, fightController);

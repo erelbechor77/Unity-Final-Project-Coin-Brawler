@@ -342,8 +342,22 @@ public class Player : MonoBehaviour
         UtilityFunctions.PlayAnimation(animator, state);
     }
 
+    // Knocked out at once (a spiked stick). Plays the hit sound and the Die animation.
+    public void Defeat(LoseReason reason)
+    {
+        if (isDead || !GameManager.IsPlayable())
+            return;
+
+        if (damageFlash != null)
+            damageFlash.Flash();
+
+        PlaySound(SoundEffect.PlayerHurt);
+        CancelPunch();
+        Die(reason);
+    }
+
     // Falls (Die animation) and reports the loss.
-    private void Die()
+    private void Die(LoseReason reason = LoseReason.Defeated)
     {
         isDead = true;
         moveInput = 0f;
@@ -352,7 +366,7 @@ public class Player : MonoBehaviour
         UtilityFunctions.PlayAnimation(animator, AnimationNames.DieState, true);
 
         if (GameManager.Instance != null)
-            GameManager.Instance.Lose(LoseReason.Defeated);
+            GameManager.Instance.Lose(reason);
     }
 
     private void PlaySound(SoundEffect sound)

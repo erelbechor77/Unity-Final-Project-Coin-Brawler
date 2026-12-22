@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 // The game states. Running = collecting coins, Fighting = inside an arena.
 public enum GameState
@@ -17,6 +16,7 @@ public enum LoseReason
     None,
     Defeated,
     CaughtByWall,
+    HitObstacle,
     TimeUp
 }
 
@@ -149,14 +149,12 @@ public class GameManager : MonoBehaviour
 
     public void RestartLevel()
     {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneNames.Game);
+        SceneFader.LoadScene(SceneNames.Game);
     }
 
     public void GoToMainMenu()
     {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneNames.MainMenu);
+        SceneFader.LoadScene(SceneNames.MainMenu);
     }
 
     private void SetState(GameState newState)

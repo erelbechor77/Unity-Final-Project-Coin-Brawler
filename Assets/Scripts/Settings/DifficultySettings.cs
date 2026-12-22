@@ -47,6 +47,12 @@ public class DifficultySettings : ScriptableObject
     [SerializeField] private float enemyWarningTime = 0.7f;    // the "!" shows this long before a punch
     [SerializeField] private float enemyMoveSpeed = 2.5f;
 
+    [Header("Deadly spiked sticks (jump over them - touching one = game over)")]
+    [Tooltip("The sticks appear from this enemy number on (1 = from the start, 0 = never)")]
+    [SerializeField] private int deadlySticksFromEnemy;
+    [Tooltip("Every N-th coin of a section is placed above a stick")]
+    [SerializeField] private int deadlyStickEveryCoins = 3;
+
     [Header("Chasing wall")]
     [SerializeField] private float wallSpeed = 2.5f;
     [SerializeField] private float wallStartDistance = 14f;    // behind the player at the start / after a fight
@@ -71,6 +77,13 @@ public class DifficultySettings : ScriptableObject
     public float WallStartDistance => wallStartDistance;
     public float WallMaxDistance => Mathf.Max(wallStartDistance, wallMaxDistance);
     public bool HasTimeLimit => hasTimeLimit;
+    public int DeadlyStickEveryCoins => Mathf.Max(2, deadlyStickEveryCoins);
+
+    // True when the coins before this stage (0-based) include deadly sticks.
+    public bool HasDeadlySticks(int stageIndex)
+    {
+        return deadlySticksFromEnemy > 0 && stageIndex + 1 >= deadlySticksFromEnemy;
+    }
     public int TimeLimitMinutes => Mathf.Max(1, timeLimitMinutes);
 
     // Returns the stage or null when the index is out of range.
@@ -125,6 +138,12 @@ public class DifficultySettings : ScriptableObject
         wallMaxDistance = newWallMax;
         hasTimeLimit = timeLimit;
         timeLimitMinutes = minutes;
+    }
+
+    public void EditorSetDeadlySticks(int fromEnemy, int everyCoins)
+    {
+        deadlySticksFromEnemy = fromEnemy;
+        deadlyStickEveryCoins = everyCoins;
     }
 #endif
 }
