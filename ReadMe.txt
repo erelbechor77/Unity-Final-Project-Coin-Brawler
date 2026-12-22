@@ -32,7 +32,8 @@ Goal: knock out every enemy of the level.
    a red mark blinks on the ground where you stand, then a dark hand strikes there - move away!
 6. Coin combo: coins collected quickly one after another give bonus health
    (2nd coin +25%, 3rd +50% ... up to +100%).
-7. Spiked sticks (Medium and Hard, from the 5th enemy): some coins sit right above a stick.
+7. Spiked sticks: some coins sit right above a stick. Medium: 1 stick before enemies 1-3,
+   2 before enemies 4-5, then every third coin. Hard: from the 5th enemy.
    Jump right over the stick to grab the coin - touching a stick is Game Over.
 8. Tutorial hints appear before the first obstacle of each kind (jump, duck, stick, arena).
 9. When the next enemy hit would knock you out, the screen edges pulse red with a heartbeat.
@@ -41,8 +42,10 @@ DIFFICULTIES (ScriptableObjects in Assets/Settings/Difficulty)
 --------------------------------------------------------------
 Easy    start 100 health (no spiked sticks). 7 enemies (x0.8, 0.9, 0.95, 1, 1.1, 1.2, 1.2).
         7 coins worth 5-20 before each enemy (none between enemy 6 and 7). Coins on the ground.
-Medium  start 150 health. 10 enemies (x1.1 ... x2.0). 10 coins worth 20-30, in the air - jump (W).
+Medium  start 150 health. 10 enemies (x1.1 ... x2.0). 10 coins worth 20-30, most in the air - jump (W),
+        every third one on the floor.
 Hard    start 200 health. Crates (jump) and spike bars (duck under), coins above / under them,
+        always two free spaces after a spike bar,
         10 coins worth 25-40. Time limit chosen in the menu:
         5 min = 12 enemies, 6 min = 14, 7 min = 15 (x0.5-0.9, x1.2-2.0, then up to x3).
         Time runs out = Game Over.

@@ -26,6 +26,8 @@ public class LevelBuilder : MonoBehaviour
     [Header("Layout (units)")]
     [SerializeField] private float groundThickness = 3f;
     [SerializeField] private float sectionPadding = 4f;        // empty space before the first coin
+    private const int HardPatternLength = 5;   // crate, coin, spike bar, coin, coin/stick
+
     [SerializeField] private float groundCoinHeight = 0.9f;    // Easy
     [SerializeField] private float lowAirCoinHeight = 3.1f;    // Medium - reachable only by jumping
     [SerializeField] private float highAirCoinHeight = 3.6f;
@@ -85,7 +87,7 @@ public class LevelBuilder : MonoBehaviour
         for (int i = 0; i < difficulty.StageCount; i++)
         {
             StageSettings stage = difficulty.GetStage(i);
-            x = BuildCoinSection(x, stage.coinsBefore, difficulty.HasDeadlySticks(i));
+            x = BuildCoinSection(x, stage.coinsBefore, difficulty.HasDeadlySticks(i), difficulty.GetEarlyStickCount(i));
             x = BuildArena(x, i, stage.enemyHealthMultiplier);
         }
 
@@ -93,7 +95,7 @@ public class LevelBuilder : MonoBehaviour
     }
 
     // Coins (and obstacles) from x onward. Returns the x after the section.
-    private float BuildCoinSection(float x, int coinCount, bool withSticks)
+    private float BuildCoinSection(float x, int coinCount, bool withSticks, int fixedStickCount)
     {
         if (coinCount <= 0)
             return x + sectionPadding;   // no coins between these two enemies (Easy 6 -> 7)
@@ -102,7 +104,7 @@ public class LevelBuilder : MonoBehaviour
         for (int c = 0; c < coinCount; c++)
         {
             float coinX = firstCoinX + c * difficulty.CoinSpacing;
-            if (withSticks && IsStickSpot(c))
+            if (withSticks && IsStickSpot(c, coinCount, fixedStickCount))
                 PlaceStickWithCoin(coinX);
             else
                 PlaceCoinGroup(coinX, c);
@@ -111,13 +113,29 @@ public class LevelBuilder : MonoBehaviour
         return firstCoinX + coinCount * difficulty.CoinSpacing;
     }
 
-    // Every N-th coin (Medium: the air coins between, Hard: instead of the free coin) sits above a stick.
-    private bool IsStickSpot(int indexInSection)
+    // Which coin sits above a stick: a fixed count spread evenly (Medium enemies 1-5),
+    // otherwise every N-th coin (Medium) or the last slot of the obstacle pattern (Hard).
+    private bool IsStickSpot(int indexInSection, int coinCount, int fixedStickCount)
     {
+        if (fixedStickCount > 0)
+            return IsEvenlySpreadSpot(indexInSection, coinCount, fixedStickCount);
+
         if (difficulty.CoinLayout == CoinLayout.AroundObstacles)
-            return indexInSection % 4 == 3;   // one of the free coins
+            return indexInSection % HardPatternLength == HardPatternLength - 1;
 
         return indexInSection % difficulty.DeadlyStickEveryCoins == difficulty.DeadlyStickEveryCoins - 1;
+    }
+
+    // 1 stick of 10 coins -> coin 5, 2 sticks -> coins 3 and 6, ...
+    private static bool IsEvenlySpreadSpot(int index, int count, int spots)
+    {
+        for (int k = 1; k <= spots; k++)
+        {
+            if (index == Mathf.RoundToInt(k * count / (float)(spots + 1)))
+                return true;
+        }
+
+        return false;
     }
 
     private void PlaceStickWithCoin(float x)
@@ -138,7 +156,7 @@ public class LevelBuilder : MonoBehaviour
 
             case CoinLayout.Air:
                 PlaceHintOnce(x, "W - Jump to grab the coins in the air!");
-                SpawnCoin(x, indexInSection % 2 == 0 ? lowAirCoinHeight : highAirCoinHeight);
+                SpawnCoin(x, GetMediumCoinHeight(indexInSection));
                 break;
 
             case CoinLayout.AroundObstacles:
@@ -147,11 +165,20 @@ public class LevelBuilder : MonoBehaviour
         }
     }
 
-    // Hard: crate, free coin, spike bar, free coin - a free coin between two obstacles,
-    // so there is time to land before ducking (and to stand up before jumping).
+    // Medium: every third coin lies on the floor, the rest float (low / high).
+    private float GetMediumCoinHeight(int indexInSection)
+    {
+        if (indexInSection % 3 == 0)
+            return groundCoinHeight;
+
+        return indexInSection % 2 == 0 ? lowAirCoinHeight : highAirCoinHeight;
+    }
+
+    // Hard: crate, free coin, spike bar, free coin, free coin (a stick from the 5th enemy).
+    // After the spike bar there are always two free spaces, so there is time to stand up before the next jump.
     private void PlaceObstacleWithCoin(float x, int indexInSection)
     {
-        switch (indexInSection % 4)
+        switch (indexInSection % HardPatternLength)
         {
             case 0:
                 PlaceHintOnce(x, "W - Jump over the crate");

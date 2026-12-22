@@ -56,6 +56,8 @@ public class DifficultySettings : ScriptableObject
     [SerializeField] private int deadlySticksFromEnemy;
     [Tooltip("Every N-th coin of a section is placed above a stick")]
     [SerializeField] private int deadlyStickEveryCoins = 3;
+    [Tooltip("Fixed number of sticks before the first enemies (index 0 = before enemy 1). Empty = none.")]
+    [SerializeField] private int[] earlyStickCounts = new int[0];
 
     [Header("Chasing wall")]
     [SerializeField] private float wallSpeed = 2.5f;
@@ -87,7 +89,17 @@ public class DifficultySettings : ScriptableObject
     // True when the coins before this stage (0-based) include deadly sticks.
     public bool HasDeadlySticks(int stageIndex)
     {
-        return deadlySticksFromEnemy > 0 && stageIndex + 1 >= deadlySticksFromEnemy;
+        return GetEarlyStickCount(stageIndex) > 0 ||
+               (deadlySticksFromEnemy > 0 && stageIndex + 1 >= deadlySticksFromEnemy);
+    }
+
+    // How many sticks the coins before this stage get by a fixed count (Medium: 1,1,1,2,2), 0 = none / use the regular pattern.
+    public int GetEarlyStickCount(int stageIndex)
+    {
+        if (earlyStickCounts == null || stageIndex < 0 || stageIndex >= earlyStickCounts.Length)
+            return 0;
+
+        return Mathf.Max(0, earlyStickCounts[stageIndex]);
     }
     public int TimeLimitMinutes => Mathf.Max(1, timeLimitMinutes);
 
@@ -143,6 +155,11 @@ public class DifficultySettings : ScriptableObject
         wallMaxDistance = newWallMax;
         hasTimeLimit = timeLimit;
         timeLimitMinutes = minutes;
+    }
+
+    public void EditorSetEarlySticks(int[] counts)
+    {
+        earlyStickCounts = counts ?? new int[0];
     }
 
     public void EditorSetCoinCombo(bool enabled)

@@ -1012,14 +1012,15 @@ public static class FinalProjectBuilder
         // Easy: 7 enemies, 7 coins (5-20) before each one, no coins between the 6th and 7th
         SaveDifficulty("Easy", "Easy", "Easy", 100,
             Stages(new[] { 0.8f, 0.9f, 0.95f, 1f, 1.1f, 1.2f, 1.2f }, new[] { 7, 7, 7, 7, 7, 7, 0 }),
-            CoinLayout.Ground, 5, 20, 3f, 4, 2.2f, 0.8f, 2.2f, 3.2f, false, 0);
+            CoinLayout.Ground, 5, 20, 3f, 4, 2.2f, 0.8f, 2.2f, 3.6f, false, 0);
         LoadDifficulty("Easy").EditorSetCoinCombo(false);      // no combo bonus on Easy
 
         // Medium: 10 enemies x1.1 .. x2.0, 10 coins (20-30) in the air
         SaveDifficulty("Medium", "Medium", "Medium", 150,
             Stages(new[] { 1.1f, 1.2f, 1.3f, 1.4f, 1.5f, 1.6f, 1.7f, 1.8f, 1.9f, 2f }, Repeat(10, 10)),
-            CoinLayout.Air, 20, 30, 3f, 3, 1.9f, 0.65f, 2.6f, 3.6f, false, 0);
-        LoadDifficulty("Medium").EditorSetDeadlySticks(5, 3);   // sticks from the 5th enemy on
+            CoinLayout.Air, 20, 30, 3f, 3, 1.9f, 0.65f, 2.6f, 4f, false, 0);
+        LoadDifficulty("Medium").EditorSetEarlySticks(new[] { 1, 1, 1, 2, 2 });   // enemies 1-3: one stick, 4-5: two
+        LoadDifficulty("Medium").EditorSetDeadlySticks(6, 3);   // from the 6th enemy: every third coin
         LoadDifficulty("Medium").EditorSetCoinCombo(true);
 
         // Hard: obstacles, 10 coins (25-40), 12 / 14 / 15 enemies for 5 / 6 / 7 minutes
@@ -1033,7 +1034,7 @@ public static class FinalProjectBuilder
     {
         SaveDifficulty($"Hard_{minutes}min", $"Hard ({minutes} min)", $"Hard{minutes}", 200,
             Stages(multipliers, Repeat(10, multipliers.Length)),
-            CoinLayout.AroundObstacles, 25, 40, 3.3f, 2, 1.7f, 0.55f, 3f, 4f, true, minutes);
+            CoinLayout.AroundObstacles, 25, 40, 3.3f, 2, 1.7f, 0.55f, 3f, 4.3f, true, minutes);
         LoadDifficulty($"Hard_{minutes}min").EditorSetDeadlySticks(5, 3);   // sticks from the 5th enemy on
         LoadDifficulty($"Hard_{minutes}min").EditorSetCoinCombo(true);
     }
@@ -1327,9 +1328,9 @@ public static class FinalProjectBuilder
         "Enemy punches that knock you out:  Easy 4  -  Medium 3  -  Hard 2, +1 for every extra starting health you collected (up to double).\n" +
         "<b><color=#FFD633>WATCH THE \"!\"</color></b>  It means the enemy is about to punch and can't be stopped - jump away or step back!\n" +
         "<b><color=#FFD633>THE WALL</color></b>  A spiked wall chases you while you collect coins. If it catches you - game over.\n" +
-        "<b>Easy</b> coins on the ground.  <b>Medium</b> coins in the air - jump!  " +
+        "<b>Easy</b> coins on the ground.  <b>Medium</b> most coins in the air - jump!  " +
         "<b>Hard</b> crates and spike bars, coins above and below them, and a 5 / 6 / 7 minute time limit.\n" +
-        "<b><color=#FF5544>SPIKED STICKS</color></b>  On Medium and Hard, from the 5th enemy: jump right over them to grab the coin - touch one and you are out!\n\n" +
+        "<b><color=#FF5544>SPIKED STICKS</color></b>  On Medium (from the 1st enemy) and Hard (from the 5th): jump right over them to grab the coin - touch one and you are out!\n\n" +
         "<b><color=#FFD633>CONTROLS</color></b>   A / D  move     W  jump     S  duck     Left Mouse  punch     Esc  pause";
 
     // =====================================================================

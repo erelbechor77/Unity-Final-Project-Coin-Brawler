@@ -58,7 +58,8 @@ MonoBehaviour:
   coinComboEnabled: 1
   deadlySticksFromEnemy: 5
   deadlyStickEveryCoins: 3
-  wallSpeed: 4
+  earlyStickCounts: 
+  wallSpeed: 4.3
   wallStartDistance: 10
   wallMaxDistance: 10
   hasTimeLimit: 1
