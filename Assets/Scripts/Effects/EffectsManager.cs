@@ -8,6 +8,8 @@ public class EffectsManager : MonoBehaviour
     [SerializeField] private ParticleSpawner hitParticles;
     [SerializeField] private FloatingText floatingTextPrefab;
     [SerializeField] private CameraController cameraController;
+    [SerializeField] private CoinCombo coinCombo;
+    [SerializeField] private Color comboTextColor = new Color(0.4f, 1f, 0.9f);
 
     [SerializeField] private Color coinTextColor = new Color(1f, 0.85f, 0.2f);
     [SerializeField] private Color damageTextColor = new Color(1f, 0.3f, 0.3f);
@@ -28,12 +30,16 @@ public class EffectsManager : MonoBehaviour
     {
         Coin.Collected += OnCoinCollected;
         Health.AnyDamageTaken += OnDamageTaken;
+        if (coinCombo != null)
+            coinCombo.ComboBonus += OnComboBonus;
     }
 
     private void OnDisable()
     {
         Coin.Collected -= OnCoinCollected;
         Health.AnyDamageTaken -= OnDamageTaken;
+        if (coinCombo != null)
+            coinCombo.ComboBonus -= OnComboBonus;
     }
 
     private void OnCoinCollected(Coin coin, int value)
@@ -55,6 +61,14 @@ public class EffectsManager : MonoBehaviour
         // the screen shakes only when the player is the one who got hit
         if (health.CompareTag(Tags.Player))
             cameraController.Shake(shakeDuration, shakeMagnitude);
+    }
+
+    // "COMBO x3  +10" above the coin.
+    private void OnComboBonus(int combo, int bonus, Vector3 position)
+    {
+        ShowText($"COMBO x{combo}  +{bonus}", position + Vector3.up * 1.3f, comboTextColor);
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(SoundEffect.Combo);
     }
 
     private void ShowText(string message, Vector3 position, Color color)

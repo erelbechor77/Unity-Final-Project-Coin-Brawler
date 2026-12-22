@@ -10,6 +10,7 @@ public static class AnimationNames
     public const string PunchState = "Punch";
     public const string HurtState = "Hurt";
     public const string DieState = "Die";
+    public const string CastState = "Cast";      // Boss special attack
 
     // Player-only states
     public const string WalkState = "Walk";

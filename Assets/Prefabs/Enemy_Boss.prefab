@@ -135,5 +135,58 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 219027226577716078, guid: e725100940756a4428096cb75a86562d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7769786118466089082}
   m_SourcePrefab: {fileID: 100100000, guid: e725100940756a4428096cb75a86562d, type: 3}
+--- !u!114 &142942431663847427 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8338138937398968707, guid: e725100940756a4428096cb75a86562d, type: 3}
+  m_PrefabInstance: {fileID: 8236186851797612928}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8162480032668613358}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 440f6952a7add3640b84e2e1ad480e62, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Enemy
+--- !u!1 &8162480032668613358 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 219027226577716078, guid: e725100940756a4428096cb75a86562d, type: 3}
+  m_PrefabInstance: {fileID: 8236186851797612928}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7769786118466089082
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8162480032668613358}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9e55cbb9ce1b82408ddd432886607ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossSpecialAttack
+  enemy: {fileID: 142942431663847427}
+  attack: {fileID: 9073544843155992681}
+  animator: {fileID: 9210954211280850164}
+  spellPrefab: {fileID: 8204705854910748455, guid: 3b4988fac51ab1848849d052e963cbd6, type: 3}
+  timeBetweenSpells: 6
+  castDuration: 0.9
+--- !u!114 &9073544843155992681 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1127980990174611945, guid: e725100940756a4428096cb75a86562d, type: 3}
+  m_PrefabInstance: {fileID: 8236186851797612928}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8162480032668613358}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6192c677786a79c42a05168e854790e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAttack
+--- !u!95 &9210954211280850164 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 981558495741162868, guid: e725100940756a4428096cb75a86562d, type: 3}
+  m_PrefabInstance: {fileID: 8236186851797612928}
+  m_PrefabAsset: {fileID: 0}

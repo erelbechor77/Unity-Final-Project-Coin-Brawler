@@ -31,10 +31,12 @@ public class Enemy : MonoBehaviour
 
     private bool isPlayerInRange;        // set by EnemyAttackRange
     private bool isHurt;                 // true while the Hurt animation plays - no attacking
+    private bool isCasting;              // the Boss's special attack (BossSpecialAttack)
     private bool hurtStartedThisFrame;   // the animator switches to Hurt only on the next frame
     private Vector2 moveDirection = Vector2.zero;   // read in Update, applied in FixedUpdate
 
     public Health Health => health;
+    public bool IsHurt => isHurt;
 
     private void Awake()
     {
@@ -122,6 +124,9 @@ public class Enemy : MonoBehaviour
             return;
         }
 
+        if (isCasting)
+            return;
+
         if (attack.IsCommitted())
             return;
 
@@ -141,6 +146,12 @@ public class Enemy : MonoBehaviour
     {
         if (moveDirection != Vector2.zero)
             rb.MovePosition(rb.position + Time.fixedDeltaTime * moveSpeed * moveDirection);
+    }
+
+    // Called by BossSpecialAttack: the enemy stands still while it casts.
+    public void SetCasting(bool casting)
+    {
+        isCasting = casting;
     }
 
     // Called by EnemyAttackRange (OnTriggerEnter2D / OnTriggerExit2D).

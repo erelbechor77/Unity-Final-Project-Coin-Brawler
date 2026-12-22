@@ -17,6 +17,9 @@ public class EnemyAttack : MonoBehaviour
     private float attackCooldown;        // seconds left until the enemy may attack again
     private bool isWarning;              // true while the "!" is shown
     private bool isPunching;             // true while the Punch animation plays
+    private int punchDamage;
+
+    public int PunchDamage => punchDamage;
 
     private void Awake()
     {
@@ -39,6 +42,7 @@ public class EnemyAttack : MonoBehaviour
     // Called once when the enemy is spawned (values from the difficulty settings).
     public void Configure(int punchDamage, float cooldown, float warning)
     {
+        this.punchDamage = punchDamage;
         punchHitbox.SetDamage(punchDamage);
         timeBetweenAttacks = UtilityFunctions.NotNegative(cooldown, "Time Between Attacks", this);
         warningTime = UtilityFunctions.NotNegative(warning, "Warning Time", this);
