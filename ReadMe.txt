@@ -28,11 +28,18 @@ Goal: knock out every enemy of the level.
      jump away or step back. Each enemy waits a full cooldown before its first attack.
    - Your health carries over to the next stage.
 4. After the knockout the right gate opens and the next coin section begins.
-5. The last enemy of every level is the Boss.
+5. The last enemy of every level is the Boss (Bringer of Death). Every few seconds it casts a spell:
+   a red mark blinks on the ground where you stand, then a dark hand strikes there - move away!
+6. Coin combo: coins collected quickly one after another give bonus health
+   (2nd coin +25%, 3rd +50% ... up to +100%).
+7. Spiked sticks (Medium and Hard, from the 5th enemy): some coins sit right above a stick.
+   Jump right over the stick to grab the coin - touching a stick is Game Over.
+8. Tutorial hints appear before the first obstacle of each kind (jump, duck, stick, arena).
+9. When the next enemy hit would knock you out, the screen edges pulse red with a heartbeat.
 
 DIFFICULTIES (ScriptableObjects in Assets/Settings/Difficulty)
 --------------------------------------------------------------
-Easy    start 100 health. 7 enemies (x0.8, 0.9, 0.95, 1, 1.1, 1.2, 1.2).
+Easy    start 100 health (no spiked sticks). 7 enemies (x0.8, 0.9, 0.95, 1, 1.1, 1.2, 1.2).
         7 coins worth 5-20 before each enemy (none between enemy 6 and 7). Coins on the ground.
 Medium  start 150 health. 10 enemies (x1.1 ... x2.0). 10 coins worth 20-30, in the air - jump (W).
 Hard    start 200 health. Crates (jump) and spike bars (duck under), coins above / under them,
@@ -74,18 +81,21 @@ COURSE TOPICS USED
 - Particle System + Particle Spawner (coin burst, hit sparks, wall dust)
 - Audio Manager singleton (DontDestroyOnLoad, PlayOneShot, music per game state, volume settings)
 - UI (Canvas, TextMeshPro, buttons, sliders), URP post-processing (Volume)
+- Game feel: hit-stop on every hit, scene fade transitions, camera shake, floating numbers
 
 CODE STRUCTURE (Assets/Scripts)
 -------------------------------
 Core      GameManager (game state only), ScoreTracker, GameTimer, Health, PunchHitbox, DamageFlash,
           Tags, Layers, SceneNames, AnimationNames, SaveData, GameSession, UtilityFunctions
 Player    Player
-Enemy     Enemy, EnemyAttack, EnemyAttackRange, AttackWarning, EnemySpawner
-Level     LevelBuilder, FightController, FightArena, ArenaGate, ChasingWall, Coin
+Enemy     Enemy, EnemyAttack, EnemyAttackRange, AttackWarning, EnemySpawner, BossSpecialAttack, SpellStrike
+Level     LevelBuilder, FightController, FightArena, ArenaGate, ChasingWall, Coin, CoinCombo,
+          DeadlyObstacle, HintTrigger
 Camera    CameraController, ParallaxLayer
-Effects   EffectsManager, ParticleSpawner, FloatingText
+Effects   EffectsManager, ParticleSpawner, FloatingText, HitStop
 Audio     AudioManager, GameMusic, ButtonClickSound, AnimationEventReceiver
-UI        HUDController, HealthBar, PauseMenu, ResultScreen, FightBanner, WallWarning, MainMenu
+UI        HUDController, HealthBar, PauseMenu, ResultScreen, FightBanner, WallWarning, MainMenu,
+          SceneFader, HintDisplay, LowHealthWarning
 Settings  DifficultySettings
 Editor    FinalProjectBuilder (Tools > Final Project menu)
 Rules kept from the previous feedback: tags only from Tags, game state only in GameManager,
