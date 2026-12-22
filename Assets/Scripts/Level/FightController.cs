@@ -27,6 +27,8 @@ public class FightController : MonoBehaviour
     public int StagesCleared { get; private set; }
     public int CurrentHitsToKnockout { get; private set; }   // enemy punches the player can take in this fight
     public int CurrentEnemyPunchDamage { get; private set; }
+    public int CurrentPlayerPunchDamage { get; private set; }
+    public Enemy CurrentEnemy => currentEnemy;
     public bool IsBossFight { get; private set; }
     public int TotalStages { get; private set; }
 
@@ -75,6 +77,7 @@ public class FightController : MonoBehaviour
         CurrentEnemyPunchDamage = enemyDamage;
         IsBossFight = isBoss;
         int playerDamage = UtilityFunctions.DamagePerHit(playerHealth, difficulty.PlayerHitsForEqualEnemy);
+        CurrentPlayerPunchDamage = playerDamage;
 
         enemy.Initialize(enemyHealth, enemyDamage, difficulty.EnemyAttackCooldown, difficulty.EnemyWarningTime, difficulty.EnemyMoveSpeed);
         player.SetPunchDamage(playerDamage);

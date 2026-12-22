@@ -565,6 +565,7 @@ public static class FinalProjectBuilder
         AttackWarning warning = AddIfMissing<AttackWarning>(root);
         SetRef(warning, "warningIcon", icon.gameObject);
 
+        SetString(root.GetComponent<Enemy>(), "displayName", "Star Boy");
         EnemyAttack attack = root.GetComponent<EnemyAttack>();
         SetRef(attack, "punchHitbox", root.GetComponentInChildren<PunchHitbox>(true));
         SetRef(attack, "attackWarning", warning);
@@ -581,6 +582,7 @@ public static class FinalProjectBuilder
         instance.name = name;
         instance.transform.localScale = Vector3.one * scale;
         instance.transform.Find("Visual").GetComponent<SpriteRenderer>().color = color;
+        SetString(instance.GetComponent<Enemy>(), "displayName", name == "Enemy_Weak" ? "Weak Star Boy" : name);
 
         PrefabUtility.SaveAsPrefabAsset(instance, $"{PrefabFolder}/{name}.prefab");
         Object.DestroyImmediate(instance);
@@ -775,6 +777,7 @@ public static class FinalProjectBuilder
         body.size = bodySize;
         body.offset = new Vector2(0f, bodySize.y / 2f);
 
+        SetString(instance.GetComponent<Enemy>(), "displayName", name == "Enemy_Boss" ? "Bringer of Death" : "Martial Hero");
         ResizeHealthBar(instance, barHeight);
         instance.transform.Find("WarningIcon").localPosition = new Vector3(0f, barHeight + 0.8f, 0f);
 
@@ -1009,12 +1012,14 @@ public static class FinalProjectBuilder
         SaveDifficulty("Easy", "Easy", "Easy", 100,
             Stages(new[] { 0.8f, 0.9f, 0.95f, 1f, 1.1f, 1.2f, 1.2f }, new[] { 7, 7, 7, 7, 7, 7, 0 }),
             CoinLayout.Ground, 5, 20, 3f, 4, 2.2f, 0.8f, 2.2f, 3.2f, false, 0);
+        LoadDifficulty("Easy").EditorSetCoinCombo(false);      // no combo bonus on Easy
 
         // Medium: 10 enemies x1.1 .. x2.0, 10 coins (20-30) in the air
         SaveDifficulty("Medium", "Medium", "Medium", 150,
             Stages(new[] { 1.1f, 1.2f, 1.3f, 1.4f, 1.5f, 1.6f, 1.7f, 1.8f, 1.9f, 2f }, Repeat(10, 10)),
             CoinLayout.Air, 20, 30, 3f, 3, 1.9f, 0.65f, 2.6f, 3.6f, false, 0);
         LoadDifficulty("Medium").EditorSetDeadlySticks(5, 3);   // sticks from the 5th enemy on
+        LoadDifficulty("Medium").EditorSetCoinCombo(true);
 
         // Hard: obstacles, 10 coins (25-40), 12 / 14 / 15 enemies for 5 / 6 / 7 minutes
         float[] hardBase = { 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.2f, 1.4f, 1.6f, 1.8f, 2f };
@@ -1029,6 +1034,7 @@ public static class FinalProjectBuilder
             Stages(multipliers, Repeat(10, multipliers.Length)),
             CoinLayout.AroundObstacles, 25, 40, 2.8f, 2, 1.7f, 0.55f, 3f, 4f, true, minutes);
         LoadDifficulty($"Hard_{minutes}min").EditorSetDeadlySticks(5, 3);   // sticks from the 5th enemy on
+        LoadDifficulty($"Hard_{minutes}min").EditorSetCoinCombo(true);
     }
 
     private static void SaveDifficulty(string fileName, string displayName, string saveKey, int health,
@@ -1527,6 +1533,26 @@ public static class FinalProjectBuilder
         SetRef(hudController, "pauseButton", pauseButton);
         SetRef(hudController, "menuButton", menuButton);
 
+        // ----- Fight info: enemy name, health and damage of both sides -----
+        GameObject fightInfo = CreateEmpty(root, "FightInfo");
+        GameObject infoBox = CreatePanel(fightInfo.transform, "Panel", new Vector2(900f, 140f), new Vector2(0f, -240f));
+        Anchor(infoBox.GetComponent<RectTransform>(), new Vector2(0.5f, 1f));
+        TMP_Text enemyName = CreateText(infoBox.transform, "EnemyName", "Star Boy", 34, new Vector2(0f, 42f), new Vector2(860f, 46f), true);
+        enemyName.color = new Color(1f, 0.55f, 0.35f);
+        GameObject enemyBarBack = CreatePanel(infoBox.transform, "EnemyBarBack", new Vector2(600f, 38f), new Vector2(0f, 0f));
+        enemyBarBack.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.6f);
+        Image enemyFill = CreateBarFill(enemyBarBack.transform, "EnemyHealthFill");
+        enemyFill.color = new Color(0.9f, 0.2f, 0.2f);
+        TMP_Text enemyHealthText = CreateText(enemyBarBack.transform, "EnemyHealthText", "0 / 0", 28, Vector2.zero, new Vector2(600f, 38f), true);
+        TMP_Text damageText = CreateText(infoBox.transform, "DamageText", "", 26, new Vector2(0f, -44f), new Vector2(880f, 40f), false);
+        FightInfoPanel fightPanel = fightInfo.AddComponent<FightInfoPanel>();
+        SetRef(fightPanel, "fightController", fightController);
+        SetRef(fightPanel, "panel", infoBox);
+        SetRef(fightPanel, "enemyNameText", enemyName);
+        SetRef(fightPanel, "enemyHealthFill", enemyFill);
+        SetRef(fightPanel, "enemyHealthText", enemyHealthText);
+        SetRef(fightPanel, "damageText", damageText);
+
         // ----- Low health warning (red screen edges + heartbeat) -----
         GameObject danger = CreateFullScreen(root, "LowHealthWarning", Color.white);
         Image dangerImage = danger.GetComponent<Image>();
@@ -1567,7 +1593,7 @@ public static class FinalProjectBuilder
 
         // ----- Fight banner -----
         GameObject bannerObject = CreateEmpty(root, "FightBanner");
-        TMP_Text bannerText = CreateText(bannerObject.transform, "BannerText", "FIGHT!", 96, new Vector2(0f, 120f), new Vector2(1400f, 260f), true);
+        TMP_Text bannerText = CreateText(bannerObject.transform, "BannerText", "FIGHT!", 96, new Vector2(0f, 20f), new Vector2(1400f, 260f), true);
         FightBanner banner = bannerObject.AddComponent<FightBanner>();
         SetRef(banner, "fightController", fightController);
         SetRef(banner, "bannerText", bannerText);
@@ -1867,6 +1893,13 @@ public static class FinalProjectBuilder
         property.arraySize = values.Length;
         for (int i = 0; i < values.Length; i++)
             property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static void SetString(Object target, string field, string value)
+    {
+        SerializedObject so = new SerializedObject(target);
+        so.FindProperty(field).stringValue = value;
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 

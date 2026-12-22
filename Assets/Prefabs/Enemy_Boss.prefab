@@ -132,13 +132,17 @@ PrefabInstance:
       propertyPath: m_LocalPosition.y
       value: 5.1000004
       objectReference: {fileID: 0}
+    - target: {fileID: 8338138937398968707, guid: e725100940756a4428096cb75a86562d, type: 3}
+      propertyPath: displayName
+      value: Bringer of Death
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 219027226577716078, guid: e725100940756a4428096cb75a86562d, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 7769786118466089082}
+      addedObject: {fileID: 8240445403420242782}
   m_SourcePrefab: {fileID: 100100000, guid: e725100940756a4428096cb75a86562d, type: 3}
 --- !u!114 &142942431663847427 stripped
 MonoBehaviour:
@@ -156,7 +160,7 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 219027226577716078, guid: e725100940756a4428096cb75a86562d, type: 3}
   m_PrefabInstance: {fileID: 8236186851797612928}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7769786118466089082
+--- !u!114 &8240445403420242782
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

@@ -47,6 +47,10 @@ public class DifficultySettings : ScriptableObject
     [SerializeField] private float enemyWarningTime = 0.7f;    // the "!" shows this long before a punch
     [SerializeField] private float enemyMoveSpeed = 2.5f;
 
+    [Header("Coin combo")]
+    [Tooltip("Coins collected in a row give bonus health")]
+    [SerializeField] private bool coinComboEnabled = true;
+
     [Header("Deadly spiked sticks (jump over them - touching one = game over)")]
     [Tooltip("The sticks appear from this enemy number on (1 = from the start, 0 = never)")]
     [SerializeField] private int deadlySticksFromEnemy;
@@ -77,6 +81,7 @@ public class DifficultySettings : ScriptableObject
     public float WallStartDistance => wallStartDistance;
     public float WallMaxDistance => Mathf.Max(wallStartDistance, wallMaxDistance);
     public bool HasTimeLimit => hasTimeLimit;
+    public bool CoinComboEnabled => coinComboEnabled;
     public int DeadlyStickEveryCoins => Mathf.Max(2, deadlyStickEveryCoins);
 
     // True when the coins before this stage (0-based) include deadly sticks.
@@ -138,6 +143,11 @@ public class DifficultySettings : ScriptableObject
         wallMaxDistance = newWallMax;
         hasTimeLimit = timeLimit;
         timeLimitMinutes = minutes;
+    }
+
+    public void EditorSetCoinCombo(bool enabled)
+    {
+        coinComboEnabled = enabled;
     }
 
     public void EditorSetDeadlySticks(int fromEnemy, int everyCoins)

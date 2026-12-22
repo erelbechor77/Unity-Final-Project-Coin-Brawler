@@ -39,6 +39,10 @@ public class CoinCombo : MonoBehaviour
 
     private void OnCoinCollected(Coin coin, int value)
     {
+        DifficultySettings difficulty = GameManager.Instance != null ? GameManager.Instance.Difficulty : null;
+        if (difficulty != null && !difficulty.CoinComboEnabled)
+            return;   // no combo on Easy
+
         combo = Time.time - lastCoinTime <= comboWindow ? combo + 1 : 1;
         lastCoinTime = Time.time;
 

@@ -55,6 +55,7 @@ MonoBehaviour:
   enemyAttackCooldown: 1.7
   enemyWarningTime: 0.55
   enemyMoveSpeed: 3
+  coinComboEnabled: 1
   deadlySticksFromEnemy: 5
   deadlyStickEveryCoins: 3
   wallSpeed: 4

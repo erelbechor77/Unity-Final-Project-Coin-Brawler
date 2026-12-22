@@ -116,6 +116,10 @@ PrefabInstance:
       propertyPath: m_LocalPosition.y
       value: 4.2000003
       objectReference: {fileID: 0}
+    - target: {fileID: 8338138937398968707, guid: e725100940756a4428096cb75a86562d, type: 3}
+      propertyPath: displayName
+      value: Martial Hero
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

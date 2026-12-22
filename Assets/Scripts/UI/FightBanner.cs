@@ -48,7 +48,7 @@ public class FightBanner : MonoBehaviour
     private void OnFightStarted(int stageNumber, int totalStages)
     {
         string title = stageNumber == totalStages ? "FINAL BOSS" : $"ENEMY {stageNumber} / {totalStages}";
-        Show($"{title}\nFIGHT!\n<size=50%>You can take {fightController.CurrentHitsToKnockout} hits</size>", fightColor);
+        Show($"{title}\nFIGHT!\n<size=50%>Enemy hit -{fightController.CurrentEnemyPunchDamage}  -  you can take {fightController.CurrentHitsToKnockout}</size>", fightColor);
     }
 
     private void OnFightWon(int stagesCleared, int totalStages)

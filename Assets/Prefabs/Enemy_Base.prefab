@@ -369,6 +369,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 440f6952a7add3640b84e2e1ad480e62, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
+  displayName: Star Boy
   moveSpeed: 2.5
   attack: {fileID: 1127980990174611945}
   animator: {fileID: 981558495741162868}

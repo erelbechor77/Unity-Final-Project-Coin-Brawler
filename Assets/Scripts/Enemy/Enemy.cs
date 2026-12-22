@@ -12,6 +12,7 @@ public class Enemy : MonoBehaviour
     // Raised when any enemy is knocked out (FightController, ScoreTracker).
     public static event EnemyDefeatedHandler Defeated;
 
+    [SerializeField] private string displayName = "Star Boy";  // shown in the fight panel
     [SerializeField] private float moveSpeed = 2.5f;          // chasing speed (replaced by Initialize)
 
     [SerializeField] private EnemyAttack attack;              // the attack (on this GameObject)
@@ -37,6 +38,7 @@ public class Enemy : MonoBehaviour
 
     public Health Health => health;
     public bool IsHurt => isHurt;
+    public string DisplayName => displayName;
 
     private void Awake()
     {
