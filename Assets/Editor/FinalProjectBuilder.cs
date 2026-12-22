@@ -503,6 +503,7 @@ public static class FinalProjectBuilder
         SetInt(player, "groundLayer", 1 << GroundLayerIndex);
         SetFloat(player, "speed", 5f);
         SetFloat(player, "jumpVelocity", 11f);
+        SetFloat(player, "duckSpeedFactor", 0.8f);
 
         SetInt(root.GetComponent<Health>(), "maxHealth", 100);
         ResizeHealthBar(root, 3.1f);
@@ -1032,7 +1033,7 @@ public static class FinalProjectBuilder
     {
         SaveDifficulty($"Hard_{minutes}min", $"Hard ({minutes} min)", $"Hard{minutes}", 200,
             Stages(multipliers, Repeat(10, multipliers.Length)),
-            CoinLayout.AroundObstacles, 25, 40, 2.8f, 2, 1.7f, 0.55f, 3f, 4f, true, minutes);
+            CoinLayout.AroundObstacles, 25, 40, 3.3f, 2, 1.7f, 0.55f, 3f, 4f, true, minutes);
         LoadDifficulty($"Hard_{minutes}min").EditorSetDeadlySticks(5, 3);   // sticks from the 5th enemy on
         LoadDifficulty($"Hard_{minutes}min").EditorSetCoinCombo(true);
     }

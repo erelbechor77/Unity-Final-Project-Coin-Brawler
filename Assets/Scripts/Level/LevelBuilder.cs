@@ -115,7 +115,7 @@ public class LevelBuilder : MonoBehaviour
     private bool IsStickSpot(int indexInSection)
     {
         if (difficulty.CoinLayout == CoinLayout.AroundObstacles)
-            return indexInSection % 3 == 2;
+            return indexInSection % 4 == 3;   // one of the free coins
 
         return indexInSection % difficulty.DeadlyStickEveryCoins == difficulty.DeadlyStickEveryCoins - 1;
     }
@@ -147,17 +147,18 @@ public class LevelBuilder : MonoBehaviour
         }
     }
 
-    // Hard: crates and spike bars take turns, every third coin floats free.
+    // Hard: crate, free coin, spike bar, free coin - a free coin between two obstacles,
+    // so there is time to land before ducking (and to stand up before jumping).
     private void PlaceObstacleWithCoin(float x, int indexInSection)
     {
-        switch (indexInSection % 3)
+        switch (indexInSection % 4)
         {
             case 0:
                 PlaceHintOnce(x, "W - Jump over the crate");
                 Spawn(cratePrefab, x);
                 SpawnCoin(x, coinAboveCrateHeight);
                 break;
-            case 1:
+            case 2:
                 PlaceHintOnce(x, "Hold S - Duck under the spike bar!");
                 Spawn(spikeBarPrefab, x);
                 SpawnCoin(x, coinUnderBarHeight);

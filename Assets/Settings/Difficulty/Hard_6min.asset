@@ -47,7 +47,7 @@ MonoBehaviour:
   coinLayout: 2
   minCoinValue: 25
   maxCoinValue: 40
-  coinSpacing: 2.8
+  coinSpacing: 3.3
   enemyHitsToKillPlayer: 2
   playerHitsForEqualEnemy: 3
   enemyAttackCooldown: 1.7

@@ -8,9 +8,10 @@ public class Player : MonoBehaviour
 {
     [Header("Movement")]
     [SerializeField] private float speed = 5f;               // walking speed (units per second)
-    [SerializeField] private float duckSpeedFactor = 0.5f;   // slower while ducking
+    [SerializeField] private float duckSpeedFactor = 0.8f;   // a bit slower while ducking
     [SerializeField] private float jumpVelocity = 11f;       // upward speed at the start of a jump
     [SerializeField] private float coyoteTime = 0.1f;        // can still jump this long after leaving the ground
+    [SerializeField] private float jumpBufferTime = 0.15f;   // W pressed a moment before landing still jumps
 
     [Header("Ground check (Physics Query)")]
     [SerializeField] private LayerMask groundLayer;          // ground + obstacles
@@ -41,6 +42,7 @@ public class Player : MonoBehaviour
     private float moveInput;            // -1 / 0 / 1 from A and D
     private bool isGrounded;
     private float lastGroundedTime;
+    private float lastJumpPressedTime = -1f;
     private bool isDucking;
     private bool isPunching;
     private bool punchStartedThisFrame;  // the animator enters Punch only on the next frame
@@ -133,6 +135,9 @@ public class Player : MonoBehaviour
         UpdateDucking();
 
         if (IsJumpPressed())
+            lastJumpPressedTime = Time.time;
+
+        if (Time.time - lastJumpPressedTime <= jumpBufferTime)
             TryJump();
         else if (IsPunchPressed() && isGrounded && !isDucking)
         {
@@ -235,6 +240,7 @@ public class Player : MonoBehaviour
             return;
 
         lastGroundedTime = -1f;   // no double jump from the coyote time
+        lastJumpPressedTime = -1f;
         rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpVelocity);
         PlaySound(SoundEffect.Jump);
     }
