@@ -18,6 +18,13 @@ public static class SaveData
         return true;
     }
 
+    // Removes the saved record of this difficulty (Settings > Reset Best Scores).
+    public static void ResetBestScore(string difficultyKey)
+    {
+        PlayerPrefs.DeleteKey(BestScorePrefix + difficultyKey);
+        PlayerPrefs.Save();
+    }
+
     // 0 means "never won on this difficulty".
     public static int GetBestScore(string difficultyKey)
     {

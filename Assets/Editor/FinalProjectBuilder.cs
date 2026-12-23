@@ -650,7 +650,7 @@ public static class FinalProjectBuilder
         AnimationClip heroHurt = SpriteClip($"{folder}/Hero_Hurt.anim", HeroSprites("Take Hit"), 12f, false);
         AnimationClip heroDie = SpriteClip($"{folder}/Hero_Die.anim", HeroSprites("Death"), 10f, false);
         AnimationClip heroAttack = SpriteClip($"{folder}/Hero_Attack.anim", HeroSprites("Attack1"), 12f, false);
-        AddHitWindow(heroAttack, 4f / 12f, 6f / 12f);   // the sword swing is in frames 4-5
+        AddHitWindow(heroAttack, 4f / 12f, 6f / 12f, "SFX_SwordSwing");   // the sword swing is in frames 4-5
 
         // Bringer of Death: the publisher's clips (no-effect versions) copied with our hitbox curve
         AnimationClip bossIdle = CopySpriteClip($"{BringerFolder}/Idle.anim", $"{folder}/Boss_Idle.anim", true);
@@ -658,7 +658,7 @@ public static class FinalProjectBuilder
         AnimationClip bossHurt = CopySpriteClip($"{BringerFolder}/Hurt-NoEffect.anim", $"{folder}/Boss_Hurt.anim", false);
         AnimationClip bossDie = CopySpriteClip($"{BringerFolder}/Death-NoEffect.anim", $"{folder}/Boss_Die.anim", false);
         AnimationClip bossAttack = CopySpriteClip($"{BringerFolder}/Attack-NoEffect.anim", $"{folder}/Boss_Attack.anim", false);
-        AddHitWindow(bossAttack, 0.4f, 0.8f);           // the scythe sweep is in frames 4-7
+        AddHitWindow(bossAttack, 0.4f, 0.8f, "SFX_HeavySwing");           // the scythe sweep is in frames 4-7
         AnimationClip bossCast = CopySpriteClip($"{BringerFolder}/Cast-NoEffect.anim", $"{folder}/Boss_Cast.anim", false);
         AnimationClip bossSpell = CopySpriteClip($"{BringerFolder}/Spell.anim", $"{folder}/Boss_Spell.anim", false);
 
@@ -679,21 +679,21 @@ public static class FinalProjectBuilder
             new Vector2(2f, 3.4f), 4.3f);   // scythe reaches ~3 units
         AddBossSpecialAttack(spellPrefab);
 
-        CreateBanditEnemy(folder, "LightBandit", "Enemy_LightBandit", "Bandit", 6f, 10f, 2.1f, 3.0f);
-        CreateBanditEnemy(folder, "HeavyBandit", "Enemy_HeavyBandit", "Heavy Bandit", 4f, 9f, 2.4f, 3.4f);
+        CreateBanditEnemy(folder, "LightBandit", "Enemy_LightBandit", "Bandit", 6f, 10f, 2.1f, 3.0f, "SFX_SwordSwing");
+        CreateBanditEnemy(folder, "HeavyBandit", "Enemy_HeavyBandit", "Heavy Bandit", 4f, 9f, 2.4f, 3.4f, "SFX_HeavySwing");
         CreateKnightEnemy(folder);
     }
 
     // Bandits (Sven Thole): 48 x 48 frames, 32 px per unit, pivot at the feet, the figure faces left (flipped).
     // Same frame layout for both: combat idle 4-7, run 8-15, attack 16-23 (swing in 20-22), hurt 32-33, dead 35.
     private static void CreateBanditEnemy(string folder, string sheet, string prefabName, string displayName,
-        float idleFps, float attackFps, float scale, float barHeight)
+        float idleFps, float attackFps, float scale, float barHeight, string swingSound)
     {
         string path = $"{BanditsFolder}/{sheet}.png";
         AnimationClip idle = SpriteClip($"{folder}/{sheet}_Idle.anim", SheetFrames(path, 4, 5, 6, 7), idleFps, true);
         AnimationClip walk = SpriteClip($"{folder}/{sheet}_Walk.anim", SheetFrames(path, 8, 9, 10, 11, 12, 13, 14, 15), 10f, true);
         AnimationClip attack = SpriteClip($"{folder}/{sheet}_Attack.anim", SheetFrames(path, 16, 17, 18, 19, 20, 21, 22, 23), attackFps, false);
-        AddHitWindow(attack, 4f / attackFps, 7f / attackFps);
+        AddHitWindow(attack, 4f / attackFps, 7f / attackFps, swingSound);
         AnimationClip hurt = SpriteClip($"{folder}/{sheet}_Hurt.anim", SheetFrames(path, 32, 33), 8f, false);
         AnimationClip die = SpriteClip($"{folder}/{sheet}_Die.anim", SheetFrames(path, 32, 33, 35, 35), 6f, false);
         AnimatorOverrideController controller = CreateOverride($"{folder}/{sheet}.overrideController", idle, walk, attack, hurt, die);
@@ -712,7 +712,7 @@ public static class FinalProjectBuilder
         AnimationClip idle = SpriteClip($"{folder}/Knight_Idle.anim", SheetFrames(path, 0, 1, 2, 3, 4, 5, 6, 7), 8f, true);
         AnimationClip walk = SpriteClip($"{folder}/Knight_Walk.anim", SheetFrames(path, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17), 12f, true);
         AnimationClip attack = SpriteClip($"{folder}/Knight_Attack.anim", SheetFrames(path, 18, 19, 20, 21, 22, 23), 12f, false);
-        AddHitWindow(attack, 2f / 12f, 4f / 12f);   // the sword swing is in frames 20-21
+        AddHitWindow(attack, 2f / 12f, 4f / 12f, "SFX_SwordSwing");   // the sword swing is in frames 20-21
         AnimationClip hurt = SpriteClip($"{folder}/Knight_Hurt.anim", SheetFrames(path, 45, 46, 47), 11f, false);
         AnimationClip die = SpriteClip($"{folder}/Knight_Die.anim",
             SheetFrames($"{KnightFolder}/HeroKnight_DeathNoBlood.png", 0, 1, 2, 3, 4, 5, 6, 7, 8, 9), 10f, false);
@@ -805,7 +805,7 @@ public static class FinalProjectBuilder
     }
 
     // Turns the fist / weapon collider on only between "from" and "to", and plays the swing sound.
-    private static void AddHitWindow(AnimationClip clip, float from, float to)
+    private static void AddHitWindow(AnimationClip clip, float from, float to, string swingSound = "SFX_PunchSwing")
     {
         AnimationCurve curve = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(from, 1f), new Keyframe(to, 0f));
         for (int i = 0; i < curve.length; i++)
@@ -815,7 +815,7 @@ public static class FinalProjectBuilder
         }
 
         AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(HitboxPath, typeof(BoxCollider2D), "m_Enabled"), curve);
-        AnimationUtility.SetAnimationEvents(clip, new[] { SoundEvent(Mathf.Max(0f, from - 0.05f), "SFX_PunchSwing") });
+        AnimationUtility.SetAnimationEvents(clip, new[] { SoundEvent(Mathf.Max(0f, from - 0.05f), swingSound) });
         EditorUtility.SetDirty(clip);
     }
 
@@ -1330,12 +1330,14 @@ public static class FinalProjectBuilder
         for (int i = 0; i < 5; i++)
         {
             GameObject coin = (GameObject)PrefabUtility.InstantiatePrefab(coinPrefab, environment.transform);
-            coin.transform.position = new Vector3(7.5f + i * 1.2f, 1f + Mathf.Sin(i) * 0.4f, 0f);
+            coin.transform.position = new Vector3(-6f + i * 1.1f, 4.4f + Mathf.Sin(i) * 0.3f, 0f);
         }
 
-        // Enemy lineup on the left of the menu (only animations run - no AI)
-        CreateShowcaseEnemy(environment.transform, "Enemy_Boss", -4.6f);
-        CreateShowcaseEnemy(environment.transform, "Enemy_Hero", -1.9f);
+        // Enemy lineup on both sides of the buttons, facing them (only animations run - no AI)
+        CreateShowcaseEnemy(environment.transform, "Enemy_Boss", -4.6f, 1f);
+        CreateShowcaseEnemy(environment.transform, "Enemy_Hero", -1.9f, 1f);
+        CreateShowcaseEnemy(environment.transform, "Enemy_LightBandit", 7.6f, -1f);
+        CreateShowcaseEnemy(environment.transform, "Enemy_Knight", 10.2f, -1f);
 
         GameObject managers = new GameObject("Managers");
         CreateAudioManager();   // a root object - DontDestroyOnLoad works only on root objects
@@ -1350,25 +1352,27 @@ public static class FinalProjectBuilder
         TMP_Text subtitle = CreateText(root, "Subtitle", "Coins are health. Knock out every enemy. Don't let the wall catch you!",
             34, new Vector2(0f, -260f), new Vector2(1600f, 60f), false);
         Anchor(subtitle.rectTransform, new Vector2(0.5f, 1f));
+        subtitle.color = new Color(0.08f, 0.1f, 0.3f);   // dark, so it stays readable over the white clouds
 
         // Main panel
         GameObject mainPanel = CreateEmpty(root, "MainPanel");
-        Button easyButton = CreateButton(mainPanel.transform, "EasyButton", "EASY  -  7 enemies", new Vector2(0f, 110f), new Color(0.2f, 0.65f, 0.3f));
-        Button mediumButton = CreateButton(mainPanel.transform, "MediumButton", "MEDIUM  -  10 enemies", new Vector2(0f, 15f), new Color(0.9f, 0.55f, 0.1f));
+        // 120 px between the buttons (80 px tall) - a clear gap between the levels
+        Button easyButton = CreateButton(mainPanel.transform, "EasyButton", "EASY  -  7 enemies", new Vector2(0f, 160f), new Color(0.2f, 0.65f, 0.3f));
+        Button mediumButton = CreateButton(mainPanel.transform, "MediumButton", "MEDIUM  -  10 enemies", new Vector2(0f, 40f), new Color(0.9f, 0.55f, 0.1f));
         Button hardButton = CreateButton(mainPanel.transform, "HardButton", "HARD  -  obstacles + timer", new Vector2(0f, -80f), new Color(0.8f, 0.2f, 0.2f));
-        Button howButton = CreateButton(mainPanel.transform, "HowToPlayButton", "HOW TO PLAY", new Vector2(0f, -175f), new Color(0.25f, 0.35f, 0.7f));
-        Button settingsButton = CreateButton(mainPanel.transform, "SettingsButton", "SETTINGS", new Vector2(0f, -270f), new Color(0.25f, 0.35f, 0.7f));
-        Button quitButton = CreateButton(mainPanel.transform, "QuitButton", "QUIT", new Vector2(0f, -365f), new Color(0.35f, 0.35f, 0.4f));
-        GameObject bestBox = CreatePanel(mainPanel.transform, "BestScoresBox", new Vector2(620f, 170f), new Vector2(620f, -300f));
+        Button howButton = CreateButton(mainPanel.transform, "HowToPlayButton", "HOW TO PLAY", new Vector2(0f, -200f), new Color(0.25f, 0.35f, 0.7f));
+        Button settingsButton = CreateButton(mainPanel.transform, "SettingsButton", "SETTINGS", new Vector2(0f, -320f), new Color(0.25f, 0.35f, 0.7f));
+        Button quitButton = CreateButton(mainPanel.transform, "QuitButton", "QUIT", new Vector2(0f, -440f), new Color(0.35f, 0.35f, 0.4f));
+        GameObject bestBox = CreatePanel(mainPanel.transform, "BestScoresBox", new Vector2(620f, 170f), new Vector2(640f, 120f));
         TMP_Text bestText = CreateText(bestBox.transform, "BestScores", "BEST SCORES", 28, Vector2.zero, new Vector2(600f, 160f), false);
 
         // Hard time panel
         GameObject hardPanel = CreateEmpty(root, "HardTimePanel");
         CreateText(hardPanel.transform, "Header", "HARD - choose your time limit", 54, new Vector2(0f, 160f), new Vector2(1200f, 80f), true);
         Button hard5 = CreateButton(hardPanel.transform, "Hard5Button", "5 MINUTES  -  12 enemies", new Vector2(0f, 50f), new Color(0.8f, 0.2f, 0.2f));
-        Button hard6 = CreateButton(hardPanel.transform, "Hard6Button", "6 MINUTES  -  14 enemies", new Vector2(0f, -45f), new Color(0.7f, 0.15f, 0.25f));
-        Button hard7 = CreateButton(hardPanel.transform, "Hard7Button", "7 MINUTES  -  15 enemies", new Vector2(0f, -140f), new Color(0.6f, 0.1f, 0.3f));
-        Button hardBack = CreateButton(hardPanel.transform, "BackButton", "BACK", new Vector2(0f, -260f), new Color(0.35f, 0.35f, 0.4f));
+        Button hard6 = CreateButton(hardPanel.transform, "Hard6Button", "6 MINUTES  -  14 enemies", new Vector2(0f, -70f), new Color(0.7f, 0.15f, 0.25f));
+        Button hard7 = CreateButton(hardPanel.transform, "Hard7Button", "7 MINUTES  -  15 enemies", new Vector2(0f, -190f), new Color(0.6f, 0.1f, 0.3f));
+        Button hardBack = CreateButton(hardPanel.transform, "BackButton", "BACK", new Vector2(0f, -330f), new Color(0.35f, 0.35f, 0.4f));
 
         // How to play panel
         GameObject howPanel = CreateEmpty(root, "HowToPlayPanel");
@@ -1379,13 +1383,14 @@ public static class FinalProjectBuilder
 
         // Settings panel
         GameObject settingsPanel = CreateEmpty(root, "SettingsPanel");
-        GameObject settingsBox = CreatePanel(settingsPanel.transform, "Box", new Vector2(900f, 460f), new Vector2(0f, -100f));
-        CreateText(settingsBox.transform, "Header", "SETTINGS", 54, new Vector2(0f, 170f), new Vector2(800f, 80f), true);
-        CreateText(settingsBox.transform, "MusicLabel", "Music", 36, new Vector2(-260f, 60f), new Vector2(250f, 60f), false);
-        Slider musicSlider = CreateSlider(settingsBox.transform, "MusicSlider", new Vector2(120f, 60f));
-        CreateText(settingsBox.transform, "SfxLabel", "Sound Effects", 36, new Vector2(-260f, -40f), new Vector2(300f, 60f), false);
-        Slider sfxSlider = CreateSlider(settingsBox.transform, "SfxSlider", new Vector2(120f, -40f));
-        Button settingsBack = CreateButton(settingsBox.transform, "BackButton", "BACK", new Vector2(0f, -160f), new Color(0.35f, 0.35f, 0.4f));
+        GameObject settingsBox = CreatePanel(settingsPanel.transform, "Box", new Vector2(900f, 560f), new Vector2(0f, -100f));
+        CreateText(settingsBox.transform, "Header", "SETTINGS", 54, new Vector2(0f, 210f), new Vector2(800f, 80f), true);
+        CreateText(settingsBox.transform, "MusicLabel", "Music", 36, new Vector2(-260f, 110f), new Vector2(250f, 60f), false);
+        Slider musicSlider = CreateSlider(settingsBox.transform, "MusicSlider", new Vector2(120f, 110f));
+        CreateText(settingsBox.transform, "SfxLabel", "Sound Effects", 36, new Vector2(-260f, 10f), new Vector2(300f, 60f), false);
+        Slider sfxSlider = CreateSlider(settingsBox.transform, "SfxSlider", new Vector2(120f, 10f));
+        Button resetScores = CreateButton(settingsBox.transform, "ResetScoresButton", "RESET BEST SCORES", new Vector2(0f, -100f), new Color(0.6f, 0.25f, 0.2f));
+        Button settingsBack = CreateButton(settingsBox.transform, "BackButton", "BACK", new Vector2(0f, -210f), new Color(0.35f, 0.35f, 0.4f));
 
         MainMenu menu = managers.AddComponent<MainMenu>();
         SetRef(menu, "mainPanel", mainPanel);
@@ -1409,17 +1414,20 @@ public static class FinalProjectBuilder
         SetRef(menu, "hard7Button", hard7);
         SetRef(menu, "musicSlider", musicSlider);
         SetRef(menu, "sfxSlider", sfxSlider);
+        SetRef(menu, "resetScoresButton", resetScores);
+        SetRef(menu, "resetScoresLabel", resetScores.GetComponentInChildren<TMP_Text>());
         SetRefArray(menu, "backButtons", new Object[] { hardBack, howBack, settingsBack });
         CreateSceneFader(root);
 
         SaveScene(SceneNames.MainMenu);
     }
 
-    private static void CreateShowcaseEnemy(Transform parent, string prefabName, float x)
+    private static void CreateShowcaseEnemy(Transform parent, string prefabName, float x, float facing)
     {
         GameObject enemy = (GameObject)PrefabUtility.InstantiatePrefab(
             AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabFolder}/{prefabName}.prefab"), parent);
         enemy.transform.position = new Vector3(x, 0f, 0f);
+        UtilityFunctions.FaceDirection(enemy.transform, facing);
         enemy.GetComponent<Enemy>().enabled = false;
         enemy.GetComponent<EnemyAttack>().enabled = false;
         enemy.transform.Find("HealthBar").gameObject.SetActive(false);

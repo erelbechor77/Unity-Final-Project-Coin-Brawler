@@ -181,7 +181,7 @@ AnimationClip:
   - time: 0.39444444
     functionName: PlaySoundEffect
     data: 
-    objectReferenceParameter: {fileID: 8300000, guid: 16c8a5cbc5745c044994f375d87ac323, type: 3}
+    objectReferenceParameter: {fileID: 8300000, guid: 2ddcd3d125a99714b8eaade22b244d53, type: 3}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0

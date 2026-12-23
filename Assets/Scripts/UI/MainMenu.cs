@@ -36,9 +36,15 @@ public class MainMenu : MonoBehaviour
     [Header("Settings")]
     [SerializeField] private Slider musicSlider;
     [SerializeField] private Slider sfxSlider;
+    [SerializeField] private Button resetScoresButton;   // first click asks, second click resets
+    [SerializeField] private TMP_Text resetScoresLabel;
 
     [Header("Back buttons (one per sub-panel)")]
     [SerializeField] private Button[] backButtons;
+
+    private const string ResetText = "RESET BEST SCORES";
+    private const string ResetConfirmText = "SURE? CLICK AGAIN";
+    private bool resetArmed;
 
     private void Awake()
     {
@@ -73,7 +79,8 @@ public class MainMenu : MonoBehaviour
         bool assetsOk = easy != null && medium != null && hard5Minutes != null && hard6Minutes != null && hard7Minutes != null;
         bool buttonsOk = easyButton != null && mediumButton != null && hardButton != null && howToPlayButton != null &&
                          settingsButton != null && quitButton != null && hard5Button != null && hard6Button != null &&
-                         hard7Button != null && bestScoresText != null && musicSlider != null && sfxSlider != null;
+                         hard7Button != null && bestScoresText != null && musicSlider != null && sfxSlider != null &&
+                         resetScoresButton != null && resetScoresLabel != null;
 
         if (!panelsOk || !assetsOk || !buttonsOk)
         {
@@ -109,6 +116,7 @@ public class MainMenu : MonoBehaviour
             }
         }
 
+        resetScoresButton.onClick.AddListener(OnResetScoresClicked);
         musicSlider.onValueChanged.AddListener(OnMusicVolumeChanged);
         sfxSlider.onValueChanged.AddListener(OnSfxVolumeChanged);
     }
@@ -120,6 +128,31 @@ public class MainMenu : MonoBehaviour
         hardTimePanel.SetActive(panel == hardTimePanel);
         howToPlayPanel.SetActive(panel == howToPlayPanel);
         settingsPanel.SetActive(panel == settingsPanel);
+        DisarmReset();
+    }
+
+    // Two clicks so the records are not deleted by mistake.
+    private void OnResetScoresClicked()
+    {
+        if (!resetArmed)
+        {
+            resetArmed = true;
+            resetScoresLabel.text = ResetConfirmText;
+            return;
+        }
+
+        foreach (DifficultySettings difficulty in new[] { easy, medium, hard5Minutes, hard6Minutes, hard7Minutes })
+            SaveData.ResetBestScore(difficulty.SaveKey);
+
+        ShowBestScores();
+        DisarmReset();
+    }
+
+    private void DisarmReset()
+    {
+        resetArmed = false;
+        if (resetScoresLabel != null)
+            resetScoresLabel.text = ResetText;
     }
 
     private void StartGame(DifficultySettings difficulty)
