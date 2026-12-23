@@ -51,6 +51,10 @@ public class DifficultySettings : ScriptableObject
     [Tooltip("Coins collected in a row give bonus health")]
     [SerializeField] private bool coinComboEnabled = true;
 
+    [Header("Enemies")]
+    [Tooltip("This level's own enemy types, weak to strong. Empty = the spawner's default types.")]
+    [SerializeField] private EnemyTier[] enemyTiers = new EnemyTier[0];
+
     [Header("Deadly spiked sticks (jump over them - touching one = game over)")]
     [Tooltip("The sticks appear from this enemy number on (1 = from the start, 0 = never)")]
     [SerializeField] private int deadlySticksFromEnemy;
@@ -84,6 +88,7 @@ public class DifficultySettings : ScriptableObject
     public float WallMaxDistance => Mathf.Max(wallStartDistance, wallMaxDistance);
     public bool HasTimeLimit => hasTimeLimit;
     public bool CoinComboEnabled => coinComboEnabled;
+    public EnemyTier[] EnemyTiers => enemyTiers;
     public int DeadlyStickEveryCoins => Mathf.Max(2, deadlyStickEveryCoins);
 
     // True when the coins before this stage (0-based) include deadly sticks.
@@ -160,6 +165,11 @@ public class DifficultySettings : ScriptableObject
     public void EditorSetEarlySticks(int[] counts)
     {
         earlyStickCounts = counts ?? new int[0];
+    }
+
+    public void EditorSetEnemyTiers(EnemyTier[] tiers)
+    {
+        enemyTiers = tiers ?? new EnemyTier[0];
     }
 
     public void EditorSetCoinCombo(bool enabled)

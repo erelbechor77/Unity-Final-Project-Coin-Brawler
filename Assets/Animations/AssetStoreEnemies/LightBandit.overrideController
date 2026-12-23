@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: LightBandit
+  m_Controller: {fileID: 9100000, guid: de4865b9f9459b44ba03d0ac7998489e, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: af0a6cd6f1ea10b4d86d21ec58b89460, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 523bf37e00356274a8ab98c3923bc808, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: f6ea00cf5231ff547b135ba81d838f87, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 73f4066a7a0d5274f9145c4e46ec3b8a, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 3980b097ccb164e4ea7483881edcae5c, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: c4fa96254e940f04582de50caa5ac276, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: a91144d400c30cd4885c3a92cccb1a39, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 3594e9bcc3eab29499b96611a7179578, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 3cffa3237365eae4a8a9b096f958a690, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 4f9c11520165a3a49987c5fcfb357eb7, type: 2}

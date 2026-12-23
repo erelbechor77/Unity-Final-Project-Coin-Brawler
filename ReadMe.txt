@@ -52,9 +52,12 @@ Hard    start 200 health. Crates (jump) and spike bars (duck under), coins above
 
 ENEMIES (Prefab Variants of Enemy_Base)
 ---------------------------------------
-Enemy_Weak (below x1), Enemy_Normal (up to x1.5) - Star Boy
-Enemy_Hero (above x1.5) - Martial Hero
-Enemy_Boss (last enemy) - Bringer of Death
+Every difficulty has its own enemy types (DifficultySettings > Enemy Tiers):
+Easy    Enemy_Weak (below x1), Enemy_Normal (up to x1.5) - Star Boy
+Medium  Enemy_LightBandit (up to x1.5) - Bandit, Enemy_Hero (above) - Martial Hero
+Hard    Enemy_LightBandit (below x1), Enemy_HeavyBandit (up to x1.5), Enemy_Knight (above) - Hero Knight
+All     Enemy_Boss (last enemy) - Bringer of Death
+Tools > Final Project > Preview Enemies shows all of them side by side.
 The Asset Store characters use Animator Override Controllers of the same enemy Animator
 (Idle / Walk / Punch / Hurt / Die), so the enemy code is shared by all of them.
 
@@ -113,5 +116,6 @@ CREDITS
 -------
 - Martial Hero - Luiz Melo (Unity Asset Store, CC0)
 - Bringer Of Death (free) - Clembod (Unity Asset Store)
+- Bandits - Pixel Art, Hero Knight - Pixel Art - Sven Thole (Unity Asset Store)
 - Axel - Pixel Character, Star Boy (NovaDevs) - from Assignment 02
 - Coins, wall, obstacles, backgrounds, icons, music and sound effects were generated for this project.

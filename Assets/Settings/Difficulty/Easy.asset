@@ -40,6 +40,7 @@ MonoBehaviour:
   enemyWarningTime: 0.8
   enemyMoveSpeed: 2.2
   coinComboEnabled: 0
+  enemyTiers: []
   deadlySticksFromEnemy: 0
   deadlyStickEveryCoins: 3
   earlyStickCounts: 

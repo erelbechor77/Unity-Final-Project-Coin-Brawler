@@ -46,6 +46,11 @@ MonoBehaviour:
   enemyWarningTime: 0.65
   enemyMoveSpeed: 2.6
   coinComboEnabled: 1
+  enemyTiers:
+  - maxMultiplier: 1.5
+    prefab: {fileID: 3007065996353254213, guid: 4055438675dd2ee48b0cdc2f41845d4f, type: 3}
+  - maxMultiplier: 100
+    prefab: {fileID: 429947898990993703, guid: c080ba0d474f2624cad406cc3d4ccd77, type: 3}
   deadlySticksFromEnemy: 6
   deadlyStickEveryCoins: 3
   earlyStickCounts: 0100000001000000010000000200000002000000

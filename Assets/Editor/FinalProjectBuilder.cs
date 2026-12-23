@@ -85,12 +85,19 @@ public static class FinalProjectBuilder
         // Asset Store packs go next to the other third-party art (AssetDatabase.MoveAsset keeps the references)
         MoveFolder("Assets/Martial Hero", "Assets/ThirdParty/Martial Hero");
         MoveFolder("Assets/Bringer Of Death", "Assets/ThirdParty/Bringer Of Death");
+        MoveFolder("Assets/Bandits - Pixel Art", "Assets/ThirdParty/Bandits - Pixel Art");
+        MoveFolder("Assets/Hero Knight - Pixel Art", "Assets/ThirdParty/Hero Knight - Pixel Art");
 
         // demo scenes of the packs and the old Strong enemy are not used by the game
         string[] unused =
         {
             "Assets/ThirdParty/Martial Hero/Demo",
             "Assets/ThirdParty/Bringer Of Death/Demo.unity",
+            "Assets/ThirdParty/Bandits - Pixel Art/Demo",
+            "Assets/ThirdParty/Bandits - Pixel Art/Environment",
+            "Assets/ThirdParty/Hero Knight - Pixel Art/Demo",
+            "Assets/ThirdParty/Hero Knight - Pixel Art/Environment",
+            "Assets/ThirdParty/Hero Knight - Pixel Art/ColorSwap",
             $"{PrefabFolder}/Enemy_Strong.prefab"
         };
         foreach (string path in unused)
@@ -103,6 +110,39 @@ public static class FinalProjectBuilder
         PlayerSettings.productName = "Coin Brawler";
         AssetDatabase.SaveAssets();
         Debug.Log("Final Project: project organized.");
+    }
+
+    // An unsaved scene with every enemy side by side (and the player), to compare their sizes and weapon reach.
+    [MenuItem("Tools/Final Project/Preview Enemies")]
+    public static void PreviewEnemies()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            return;
+
+        EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+        Camera camera = Camera.main;
+        camera.orthographic = true;
+        camera.orthographicSize = 3.2f;
+        camera.transform.position = new Vector3(0f, 2.2f, -10f);
+        camera.backgroundColor = new Color(0.35f, 0.55f, 0.85f);
+        camera.clearFlags = CameraClearFlags.SolidColor;
+
+        string[] names = { "Player", "Enemy_Weak", "Enemy_Normal", "Enemy_LightBandit", "Enemy_HeavyBandit", "Enemy_Hero", "Enemy_Knight", "Enemy_Boss" };
+        for (int i = 0; i < names.Length; i++)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabFolder}/{names[i]}.prefab");
+            if (prefab == null)
+                continue;
+
+            GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            go.transform.position = new Vector3(-8.4f + i * 2.4f, 0f, 0f);
+            if (i > 0)
+                UtilityFunctions.FaceDirection(go.transform, -1f);
+        }
+
+        GameObject ground = CreateSprite("Ground", null, LoadSprite("Ground"), -1);
+        ground.transform.position = new Vector3(0f, -0.5f, 0f);
+        ground.transform.localScale = new Vector3(40f, 1f, 1f);
     }
 
     private static void MoveFolder(string from, string to)
@@ -590,9 +630,12 @@ public static class FinalProjectBuilder
     }
 
     // =====================================================================
-    // Asset Store characters (Martial Hero = strong enemy, Bringer of Death = boss)
+    // Asset Store characters (Martial Hero = strong enemy, Bringer of Death = boss,
+    // Bandits and Hero Knight = the Medium / Hard enemies)
     // =====================================================================
     private const string HeroFolder = "Assets/ThirdParty/Martial Hero/Sprites";
+    private const string BanditsFolder = "Assets/ThirdParty/Bandits - Pixel Art/Sprites";
+    private const string KnightFolder = "Assets/ThirdParty/Hero Knight - Pixel Art/Sprites";
     private const string BringerFolder = "Assets/ThirdParty/Bringer Of Death/Animation";
     private const string HitboxPath = "PunchHitbox";
 
@@ -626,15 +669,68 @@ public static class FinalProjectBuilder
         SpellStrike spellPrefab = CreateSpellPrefab(folder, bossSpell);
 
         // Martial Hero faces right; the figure is 52 px tall in a 200 px frame
-        CreateCharacterVariant("Enemy_Hero", heroController, HeroSprites("Idle")[0], 5f, new Vector2(0.3f, 1.1f), false,
+        CreateCharacterVariant("Enemy_Hero", "Martial Hero", heroController, HeroSprites("Idle")[0], 5f, new Vector2(0.3f, 1.1f), false,
             new Vector2(0.23f, 0.13f), new Vector2(0.38f, 0.68f), new Vector2(1.3f, 1.3f), new Vector2(1.6f, 2.6f),
             new Vector2(1.2f, 2.5f), 3.4f);   // sword reaches ~2.4 units - close enough for the player to punch back
 
         // Bringer of Death faces left (flipped); the figure is 54 px tall in a 140 x 93 frame
-        CreateCharacterVariant("Enemy_Boss", bossController, FirstSprite(bossIdle), 6.5f, new Vector2(2.28f, 2.9f), true,
+        CreateCharacterVariant("Enemy_Boss", "Bringer of Death", bossController, FirstSprite(bossIdle), 6.5f, new Vector2(2.28f, 2.9f), true,
             new Vector2(-0.06f, -0.1f), new Vector2(0.34f, 0.5f), new Vector2(1.6f, 1.7f), new Vector2(2.4f, 3.4f),
             new Vector2(2f, 3.4f), 4.3f);   // scythe reaches ~3 units
         AddBossSpecialAttack(spellPrefab);
+
+        CreateBanditEnemy(folder, "LightBandit", "Enemy_LightBandit", "Bandit", 6f, 10f, 2.1f, 3.0f);
+        CreateBanditEnemy(folder, "HeavyBandit", "Enemy_HeavyBandit", "Heavy Bandit", 4f, 9f, 2.4f, 3.4f);
+        CreateKnightEnemy(folder);
+    }
+
+    // Bandits (Sven Thole): 48 x 48 frames, 32 px per unit, pivot at the feet, the figure faces left (flipped).
+    // Same frame layout for both: combat idle 4-7, run 8-15, attack 16-23 (swing in 20-22), hurt 32-33, dead 35.
+    private static void CreateBanditEnemy(string folder, string sheet, string prefabName, string displayName,
+        float idleFps, float attackFps, float scale, float barHeight)
+    {
+        string path = $"{BanditsFolder}/{sheet}.png";
+        AnimationClip idle = SpriteClip($"{folder}/{sheet}_Idle.anim", SheetFrames(path, 4, 5, 6, 7), idleFps, true);
+        AnimationClip walk = SpriteClip($"{folder}/{sheet}_Walk.anim", SheetFrames(path, 8, 9, 10, 11, 12, 13, 14, 15), 10f, true);
+        AnimationClip attack = SpriteClip($"{folder}/{sheet}_Attack.anim", SheetFrames(path, 16, 17, 18, 19, 20, 21, 22, 23), attackFps, false);
+        AddHitWindow(attack, 4f / attackFps, 7f / attackFps);
+        AnimationClip hurt = SpriteClip($"{folder}/{sheet}_Hurt.anim", SheetFrames(path, 32, 33), 8f, false);
+        AnimationClip die = SpriteClip($"{folder}/{sheet}_Die.anim", SheetFrames(path, 32, 33, 35, 35), 6f, false);
+        AnimatorOverrideController controller = CreateOverride($"{folder}/{sheet}.overrideController", idle, walk, attack, hurt, die);
+
+        // the figure is ~37 px tall with 2 empty px under the feet; the sword reaches 24 px in front
+        float bodyHeight = 37f / 32f * scale;
+        CreateCharacterVariant(prefabName, displayName, controller, FirstSprite(idle), scale, new Vector2(0f, -2f / 32f * scale), true,
+            new Vector2(0.5f, 0.62f), new Vector2(0.5f, 0.75f), new Vector2(0.35f + 0.3f * scale, 1.2f), new Vector2(0.6f * scale, bodyHeight),
+            new Vector2(0.9f, bodyHeight - 0.1f), barHeight);
+    }
+
+    // Hero Knight (Sven Thole): 100 x 55 frames, 32 px per unit, pivot at the feet, faces right.
+    private static void CreateKnightEnemy(string folder)
+    {
+        string path = $"{KnightFolder}/HeroKnight.png";
+        AnimationClip idle = SpriteClip($"{folder}/Knight_Idle.anim", SheetFrames(path, 0, 1, 2, 3, 4, 5, 6, 7), 8f, true);
+        AnimationClip walk = SpriteClip($"{folder}/Knight_Walk.anim", SheetFrames(path, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17), 12f, true);
+        AnimationClip attack = SpriteClip($"{folder}/Knight_Attack.anim", SheetFrames(path, 18, 19, 20, 21, 22, 23), 12f, false);
+        AddHitWindow(attack, 2f / 12f, 4f / 12f);   // the sword swing is in frames 20-21
+        AnimationClip hurt = SpriteClip($"{folder}/Knight_Hurt.anim", SheetFrames(path, 45, 46, 47), 11f, false);
+        AnimationClip die = SpriteClip($"{folder}/Knight_Die.anim",
+            SheetFrames($"{KnightFolder}/HeroKnight_DeathNoBlood.png", 0, 1, 2, 3, 4, 5, 6, 7, 8, 9), 10f, false);
+        AnimatorOverrideController controller = CreateOverride($"{folder}/Knight.overrideController", idle, walk, attack, hurt, die);
+
+        // the figure is ~40 px tall; the hitbox is shorter than the sword's full arc (~34 px) so the player can punch back
+        CreateCharacterVariant("Enemy_Knight", "Hero Knight", controller, FirstSprite(idle), 2.2f, new Vector2(0f, -0.14f), false,
+            new Vector2(0.69f, 0.78f), new Vector2(0.75f, 0.94f), new Vector2(1.3f, 1.3f), new Vector2(1.6f, 2.6f),
+            new Vector2(1f, 2.6f), 3.3f);
+    }
+
+    // The frames "<sheet>_<index>" of a sliced sprite sheet, in the given order.
+    private static List<Sprite> SheetFrames(string sheetPath, params int[] indices)
+    {
+        string prefix = Path.GetFileNameWithoutExtension(sheetPath);
+        Dictionary<string, Sprite> sprites = AssetDatabase.LoadAllAssetsAtPath(sheetPath).OfType<Sprite>()
+            .ToDictionary(sprite => sprite.name);
+        return indices.Where(i => sprites.ContainsKey($"{prefix}_{i}")).Select(i => sprites[$"{prefix}_{i}"]).ToList();
     }
 
     // The Boss's spell: a blinking red mark, then a dark hand strikes from above (Bringer "Spell" frames).
@@ -748,7 +844,7 @@ public static class FinalProjectBuilder
     private static AnimationClip LoadEnemyClip(string name) => AssetDatabase.LoadAssetAtPath<AnimationClip>($"{AnimFolder}/Enemy/{name}.anim");
 
     // A Prefab Variant of Enemy_Base with another character's sprites, size, weapon reach and attack range.
-    private static void CreateCharacterVariant(string name, AnimatorOverrideController controller, Sprite firstSprite,
+    private static void CreateCharacterVariant(string name, string displayName, AnimatorOverrideController controller, Sprite firstSprite,
         float visualScale, Vector2 visualPosition, bool flipX, Vector2 hitboxOffset, Vector2 hitboxSize,
         Vector2 rangeOffset, Vector2 rangeSize, Vector2 bodySize, float barHeight)
     {
@@ -778,7 +874,7 @@ public static class FinalProjectBuilder
         body.size = bodySize;
         body.offset = new Vector2(0f, bodySize.y / 2f);
 
-        SetString(instance.GetComponent<Enemy>(), "displayName", name == "Enemy_Boss" ? "Bringer of Death" : "Martial Hero");
+        SetString(instance.GetComponent<Enemy>(), "displayName", displayName);
         ResizeHealthBar(instance, barHeight);
         instance.transform.Find("WarningIcon").localPosition = new Vector3(0f, barHeight + 0.8f, 0f);
 
@@ -1014,6 +1110,7 @@ public static class FinalProjectBuilder
             Stages(new[] { 0.8f, 0.9f, 0.95f, 1f, 1.1f, 1.2f, 1.2f }, new[] { 7, 7, 7, 7, 7, 7, 0 }),
             CoinLayout.Ground, 5, 20, 3f, 4, 2.2f, 0.8f, 2.2f, 3.6f, false, 0);
         LoadDifficulty("Easy").EditorSetCoinCombo(false);      // no combo bonus on Easy
+        LoadDifficulty("Easy").EditorSetEnemyTiers(null);      // Star Boy (the spawner's default types)
 
         // Medium: 10 enemies x1.1 .. x2.0, 10 coins (20-30) in the air
         SaveDifficulty("Medium", "Medium", "Medium", 150,
@@ -1022,6 +1119,7 @@ public static class FinalProjectBuilder
         LoadDifficulty("Medium").EditorSetEarlySticks(new[] { 1, 1, 1, 2, 2 });   // enemies 1-3: one stick, 4-5: two
         LoadDifficulty("Medium").EditorSetDeadlySticks(6, 3);   // from the 6th enemy: every third coin
         LoadDifficulty("Medium").EditorSetCoinCombo(true);
+        LoadDifficulty("Medium").EditorSetEnemyTiers(new[] { Tier(1.5f, "Enemy_LightBandit"), Tier(100f, "Enemy_Hero") });
 
         // Hard: obstacles, 10 coins (25-40), 12 / 14 / 15 enemies for 5 / 6 / 7 minutes
         float[] hardBase = { 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.2f, 1.4f, 1.6f, 1.8f, 2f };
@@ -1037,6 +1135,13 @@ public static class FinalProjectBuilder
             CoinLayout.AroundObstacles, 25, 40, 3.3f, 2, 1.7f, 0.55f, 3f, 4.3f, true, minutes);
         LoadDifficulty($"Hard_{minutes}min").EditorSetDeadlySticks(5, 3);   // sticks from the 5th enemy on
         LoadDifficulty($"Hard_{minutes}min").EditorSetCoinCombo(true);
+        LoadDifficulty($"Hard_{minutes}min").EditorSetEnemyTiers(new[]
+            { Tier(0.99f, "Enemy_LightBandit"), Tier(1.5f, "Enemy_HeavyBandit"), Tier(100f, "Enemy_Knight") });
+    }
+
+    private static EnemyTier Tier(float maxMultiplier, string prefabName)
+    {
+        return new EnemyTier { maxMultiplier = maxMultiplier, prefab = LoadEnemy(prefabName) };
     }
 
     private static void SaveDifficulty(string fileName, string displayName, string saveKey, int health,
