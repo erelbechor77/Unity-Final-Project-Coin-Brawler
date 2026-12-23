@@ -1349,30 +1349,36 @@ public static class FinalProjectBuilder
         TMP_Text title = CreateText(root, "Title", "COIN BRAWLER", 140, new Vector2(0f, -150f), new Vector2(1600f, 180f), true);
         Anchor(title.rectTransform, new Vector2(0.5f, 1f));
         title.color = Gold;
-        TMP_Text subtitle = CreateText(root, "Subtitle", "Coins are health. Knock out every enemy. Don't let the wall catch you!",
-            34, new Vector2(0f, -260f), new Vector2(1600f, 60f), false);
-        Anchor(subtitle.rectTransform, new Vector2(0.5f, 1f));
-        subtitle.color = new Color(0.08f, 0.1f, 0.3f);   // dark, so it stays readable over the white clouds
+        // the tagline on a dark bar, so it stands out (and stays readable when a cloud passes behind it)
+        GameObject subtitleBar = CreatePanel(root, "SubtitleBar", new Vector2(1340f, 62f), new Vector2(0f, -258f));
+        Anchor(subtitleBar.GetComponent<RectTransform>(), new Vector2(0.5f, 1f));
+        TMP_Text subtitle = CreateText(subtitleBar.transform, "Subtitle", "Coins are health. Knock out every enemy. Don't let the wall catch you!",
+            36, Vector2.zero, new Vector2(1310f, 56f), true);
+        subtitle.color = Gold;
+        subtitle.textWrappingMode = TextWrappingModes.NoWrap;   // one line - shrinks a little on narrow screens
+        subtitle.enableAutoSizing = true;
+        subtitle.fontSizeMin = 22f;
+        subtitle.fontSizeMax = 36f;
 
         // Main panel
         GameObject mainPanel = CreateEmpty(root, "MainPanel");
-        // 120 px between the buttons (80 px tall) - a clear gap between the levels
-        Button easyButton = CreateButton(mainPanel.transform, "EasyButton", "EASY  -  7 enemies", new Vector2(0f, 160f), new Color(0.2f, 0.65f, 0.3f));
-        Button mediumButton = CreateButton(mainPanel.transform, "MediumButton", "MEDIUM  -  10 enemies", new Vector2(0f, 40f), new Color(0.9f, 0.55f, 0.1f));
+        Button easyButton = CreateButton(mainPanel.transform, "EasyButton", "EASY  -  7 enemies", new Vector2(0f, 110f), new Color(0.2f, 0.65f, 0.3f));
+        Button mediumButton = CreateButton(mainPanel.transform, "MediumButton", "MEDIUM  -  10 enemies", new Vector2(0f, 15f), new Color(0.9f, 0.55f, 0.1f));
         Button hardButton = CreateButton(mainPanel.transform, "HardButton", "HARD  -  obstacles + timer", new Vector2(0f, -80f), new Color(0.8f, 0.2f, 0.2f));
-        Button howButton = CreateButton(mainPanel.transform, "HowToPlayButton", "HOW TO PLAY", new Vector2(0f, -200f), new Color(0.25f, 0.35f, 0.7f));
-        Button settingsButton = CreateButton(mainPanel.transform, "SettingsButton", "SETTINGS", new Vector2(0f, -320f), new Color(0.25f, 0.35f, 0.7f));
-        Button quitButton = CreateButton(mainPanel.transform, "QuitButton", "QUIT", new Vector2(0f, -440f), new Color(0.35f, 0.35f, 0.4f));
-        GameObject bestBox = CreatePanel(mainPanel.transform, "BestScoresBox", new Vector2(620f, 170f), new Vector2(640f, 120f));
-        TMP_Text bestText = CreateText(bestBox.transform, "BestScores", "BEST SCORES", 28, Vector2.zero, new Vector2(600f, 160f), false);
+        Button howButton = CreateButton(mainPanel.transform, "HowToPlayButton", "HOW TO PLAY", new Vector2(0f, -175f), new Color(0.25f, 0.35f, 0.7f));
+        Button settingsButton = CreateButton(mainPanel.transform, "SettingsButton", "SETTINGS", new Vector2(0f, -270f), new Color(0.25f, 0.35f, 0.7f));
+        Button quitButton = CreateButton(mainPanel.transform, "QuitButton", "QUIT", new Vector2(0f, -365f), new Color(0.35f, 0.35f, 0.4f));
+        // best scores on the ground, on both sides of the buttons: Easy + Medium on the left, Hard on the right
+        TMP_Text bestText = CreateBestScoresBox(mainPanel.transform, "BestScoresBox", -640f);
+        TMP_Text bestHardText = CreateBestScoresBox(mainPanel.transform, "BestScoresHardBox", 640f);
 
         // Hard time panel
         GameObject hardPanel = CreateEmpty(root, "HardTimePanel");
         CreateText(hardPanel.transform, "Header", "HARD - choose your time limit", 54, new Vector2(0f, 160f), new Vector2(1200f, 80f), true);
         Button hard5 = CreateButton(hardPanel.transform, "Hard5Button", "5 MINUTES  -  12 enemies", new Vector2(0f, 50f), new Color(0.8f, 0.2f, 0.2f));
-        Button hard6 = CreateButton(hardPanel.transform, "Hard6Button", "6 MINUTES  -  14 enemies", new Vector2(0f, -70f), new Color(0.7f, 0.15f, 0.25f));
-        Button hard7 = CreateButton(hardPanel.transform, "Hard7Button", "7 MINUTES  -  15 enemies", new Vector2(0f, -190f), new Color(0.6f, 0.1f, 0.3f));
-        Button hardBack = CreateButton(hardPanel.transform, "BackButton", "BACK", new Vector2(0f, -330f), new Color(0.35f, 0.35f, 0.4f));
+        Button hard6 = CreateButton(hardPanel.transform, "Hard6Button", "6 MINUTES  -  14 enemies", new Vector2(0f, -45f), new Color(0.7f, 0.15f, 0.25f));
+        Button hard7 = CreateButton(hardPanel.transform, "Hard7Button", "7 MINUTES  -  15 enemies", new Vector2(0f, -140f), new Color(0.6f, 0.1f, 0.3f));
+        Button hardBack = CreateButton(hardPanel.transform, "BackButton", "BACK", new Vector2(0f, -260f), new Color(0.35f, 0.35f, 0.4f));
 
         // How to play panel
         GameObject howPanel = CreateEmpty(root, "HowToPlayPanel");
@@ -1409,6 +1415,7 @@ public static class FinalProjectBuilder
         SetRef(menu, "settingsButton", settingsButton);
         SetRef(menu, "quitButton", quitButton);
         SetRef(menu, "bestScoresText", bestText);
+        SetRef(menu, "bestScoresHardText", bestHardText);
         SetRef(menu, "hard5Button", hard5);
         SetRef(menu, "hard6Button", hard6);
         SetRef(menu, "hard7Button", hard7);
@@ -1420,6 +1427,17 @@ public static class FinalProjectBuilder
         CreateSceneFader(root);
 
         SaveScene(SceneNames.MainMenu);
+    }
+
+    // A best-scores box anchored to the bottom of the screen (on the ground), every level on its own line.
+    private static TMP_Text CreateBestScoresBox(Transform parent, string name, float x)
+    {
+        GameObject box = CreatePanel(parent, name, new Vector2(420f, 180f), new Vector2(x, 115f));
+        Anchor(box.GetComponent<RectTransform>(), new Vector2(0.5f, 0f));
+        box.GetComponent<Image>().color = new Color(PanelColor.r, PanelColor.g, PanelColor.b, 0.92f);
+        TMP_Text text = CreateText(box.transform, "Text", "BEST SCORES", 28, Vector2.zero, new Vector2(390f, 165f), false);
+        text.lineSpacing = 8f;
+        return text;
     }
 
     private static void CreateShowcaseEnemy(Transform parent, string prefabName, float x, float facing)

@@ -26,7 +26,8 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private Button howToPlayButton;
     [SerializeField] private Button settingsButton;
     [SerializeField] private Button quitButton;
-    [SerializeField] private TMP_Text bestScoresText;
+    [SerializeField] private TMP_Text bestScoresText;       // Easy + Medium
+    [SerializeField] private TMP_Text bestScoresHardText;   // Hard 5 / 6 / 7 minutes
 
     [Header("Hard time buttons")]
     [SerializeField] private Button hard5Button;
@@ -79,7 +80,7 @@ public class MainMenu : MonoBehaviour
         bool assetsOk = easy != null && medium != null && hard5Minutes != null && hard6Minutes != null && hard7Minutes != null;
         bool buttonsOk = easyButton != null && mediumButton != null && hardButton != null && howToPlayButton != null &&
                          settingsButton != null && quitButton != null && hard5Button != null && hard6Button != null &&
-                         hard7Button != null && bestScoresText != null && musicSlider != null && sfxSlider != null &&
+                         hard7Button != null && bestScoresText != null && bestScoresHardText != null && musicSlider != null && sfxSlider != null &&
                          resetScoresButton != null && resetScoresLabel != null;
 
         if (!panelsOk || !assetsOk || !buttonsOk)
@@ -170,9 +171,15 @@ public class MainMenu : MonoBehaviour
     private void ShowBestScores()
     {
         bestScoresText.text =
-            "BEST SCORES (health left)\n" +
-            $"Easy: {FormatBest(easy)}   Medium: {FormatBest(medium)}\n" +
-            $"Hard 5m: {FormatBest(hard5Minutes)}   6m: {FormatBest(hard6Minutes)}   7m: {FormatBest(hard7Minutes)}";
+            "<b><color=#FFD633>BEST SCORES</color></b>\n" +
+            "<size=75%>(health left)</size>\n" +
+            $"Easy:  {FormatBest(easy)}\n" +
+            $"Medium:  {FormatBest(medium)}";
+        bestScoresHardText.text =
+            "<b><color=#FFD633>BEST SCORES - HARD</color></b>\n" +
+            $"5 minutes:  {FormatBest(hard5Minutes)}\n" +
+            $"6 minutes:  {FormatBest(hard6Minutes)}\n" +
+            $"7 minutes:  {FormatBest(hard7Minutes)}";
     }
 
     private static string FormatBest(DifficultySettings difficulty)
