@@ -162,10 +162,15 @@ public class MainMenu : MonoBehaviour
         SceneFader.LoadScene(SceneNames.Game);
     }
 
+    // Application.Quit works only in the built game - in the Editor we stop Play mode instead.
     private void QuitGame()
     {
         Debug.Log("Quit");
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
         Application.Quit();
+#endif
     }
 
     private void ShowBestScores()
