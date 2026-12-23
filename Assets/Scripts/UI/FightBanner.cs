@@ -2,7 +2,8 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
-// Big text in the middle of the screen: "ENEMY 3 / 10 - FIGHT!" and "KNOCKOUT!".
+// Big "KNOCKOUT!" text in the middle of the screen when an enemy falls.
+// (At the start of a fight the information is in the Fight Info panel only.)
 // It pops in (scale animation) and disappears after a moment.
 public class FightBanner : MonoBehaviour
 {
@@ -10,7 +11,6 @@ public class FightBanner : MonoBehaviour
     [SerializeField] private TMP_Text bannerText;
     [SerializeField] private float showTime = 1.4f;
     [SerializeField] private float popDuration = 0.25f;
-    [SerializeField] private Color fightColor = new Color(1f, 0.4f, 0.2f);
     [SerializeField] private Color knockoutColor = new Color(1f, 0.85f, 0.2f);
 
     private Coroutine showCoroutine;
@@ -32,7 +32,6 @@ public class FightBanner : MonoBehaviour
         if (fightController == null)
             return;
 
-        fightController.FightStarted += OnFightStarted;
         fightController.FightWon += OnFightWon;
     }
 
@@ -41,14 +40,7 @@ public class FightBanner : MonoBehaviour
         if (fightController == null)
             return;
 
-        fightController.FightStarted -= OnFightStarted;
         fightController.FightWon -= OnFightWon;
-    }
-
-    private void OnFightStarted(int stageNumber, int totalStages)
-    {
-        string title = stageNumber == totalStages ? "FINAL BOSS" : $"ENEMY {stageNumber} / {totalStages}";
-        Show($"{title}\nFIGHT!\n<size=50%>Enemy hit -{fightController.CurrentEnemyPunchDamage}  -  you can take {fightController.CurrentHitsToKnockout}</size>", fightColor);
     }
 
     private void OnFightWon(int stagesCleared, int totalStages)
