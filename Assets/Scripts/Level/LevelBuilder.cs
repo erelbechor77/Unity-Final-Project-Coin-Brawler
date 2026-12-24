@@ -87,6 +87,12 @@ public class LevelBuilder : MonoBehaviour
         for (int i = 0; i < difficulty.StageCount; i++)
         {
             StageSettings stage = difficulty.GetStage(i);
+            if (stage == null)
+            {
+                Debug.LogError($"LevelBuilder: stage {i + 1} of {difficulty.DisplayName} is empty.", this);
+                continue;
+            }
+
             x = BuildCoinSection(x, stage.coinsBefore, difficulty.HasDeadlySticks(i), difficulty.GetEarlyStickCount(i));
             x = BuildArena(x, i, stage.enemyHealthMultiplier);
         }

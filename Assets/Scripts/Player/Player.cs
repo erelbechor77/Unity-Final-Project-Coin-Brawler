@@ -92,6 +92,8 @@ public class Player : MonoBehaviour
         }
 
         punchHitboxCollider = punchHitbox.GetComponent<Collider2D>();
+        if (punchHitboxCollider == null)
+            Debug.LogError("Player: the Punch Hitbox has no Collider2D - the punch can't hit.", this);
 
         if (damageFlash == null)
             Debug.LogWarning("Player: Damage Flash is not assigned in the Inspector.", this);
@@ -133,20 +135,32 @@ public class Player : MonoBehaviour
 
         ReadMovementInput();
         UpdateDucking();
+        if (HandleJumpAndPunch())
+            return;   // a punch started - it plays its own animation
 
+        UtilityFunctions.FaceDirection(transform, moveInput);
+        UpdateAnimation();
+    }
+
+    // Jump (W, also when pressed a moment before landing) or punch (left mouse). Returns true when a punch started.
+    private bool HandleJumpAndPunch()
+    {
         if (IsJumpPressed())
             lastJumpPressedTime = Time.time;
 
         if (Time.time - lastJumpPressedTime <= jumpBufferTime)
-            TryJump();
-        else if (IsPunchPressed() && isGrounded && !isDucking)
         {
-            StartPunch();
-            return;
+            TryJump();
+            return false;
         }
 
-        UtilityFunctions.FaceDirection(transform, moveInput);
-        UpdateAnimation();
+        if (IsPunchPressed() && isGrounded && !isDucking)
+        {
+            StartPunch();
+            return true;
+        }
+
+        return false;
     }
 
     private void FixedUpdate()

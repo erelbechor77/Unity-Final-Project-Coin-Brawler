@@ -31,6 +31,9 @@ public class EnemyAttack : MonoBehaviour
         }
 
         punchHitboxCollider = punchHitbox.GetComponent<Collider2D>();
+        if (punchHitboxCollider == null)
+            Debug.LogError("EnemyAttack: the Punch Hitbox has no Collider2D - the punch can't hit.", this);
+
         if (attackWarning == null)
             Debug.LogWarning("EnemyAttack: Attack Warning is not assigned - the enemy punches without a warning.", this);
 
@@ -117,7 +120,8 @@ public class EnemyAttack : MonoBehaviour
                 yield return null;
 
             isPunching = false;
-            punchHitboxCollider.enabled = false;
+            if (punchHitboxCollider != null)
+                punchHitboxCollider.enabled = false;
             attackCooldown = timeBetweenAttacks;
         }
     }
